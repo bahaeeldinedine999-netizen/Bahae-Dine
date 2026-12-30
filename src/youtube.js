@@ -6,16 +6,32 @@ const MIN_SECONDS = 61; // drops Shorts
 
 export class QuotaError extends Error {}
 
+/** YouTube refused the request; reason is Google's machine-readable code, safe to show. */
+export class YouTubeError extends Error {
+  constructor(path, status, reason) {
+    super(`YouTube ${path} ${status}: ${reason}`);
+    Object.assign(this, { status, reason });
+  }
+}
+
+function errorReason(body) {
+  try {
+    const { error } = JSON.parse(body);
+    return error.details?.find((d) => d.reason)?.reason ?? error.errors?.[0]?.reason ?? error.status ?? 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 async function yt(env, path, params) {
   const url = new URL(`${env.YT_API_BASE || 'https://www.googleapis.com/youtube/v3'}/${path}`);
-  for (const [k, v] of Object.entries({ ...params, key: env.YOUTUBE_API_KEY })) if (v) url.searchParams.set(k, v);
+  const key = env.YOUTUBE_API_KEY.replace(/[\s"']/g, ''); // tolerate stray characters from copy and paste
+  for (const [k, v] of Object.entries({ ...params, key })) if (v) url.searchParams.set(k, v);
   const res = await fetch(url);
   if (res.ok) return res.json();
   const body = await res.text();
   if (/quotaExceeded|rateLimitExceeded/.test(body)) throw new QuotaError('YouTube quota exceeded');
-  const err = new Error(`YouTube ${path} ${res.status}: ${body.slice(0, 300)}`);
-  err.status = res.status;
-  throw err;
+  throw new YouTubeError(path, res.status, errorReason(body));
 }
 
 // search.list returns HTML-escaped titles.

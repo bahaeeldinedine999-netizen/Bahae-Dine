@@ -1,6 +1,6 @@
 import appHtml from './app.html';
 import * as db from './db.js';
-import { findArtists, getSongs, QuotaError } from './youtube.js';
+import { findArtists, getSongs, QuotaError, YouTubeError } from './youtube.js';
 import { isAllowed, tg, verifyInitData, webhookSecret } from './telegram.js';
 
 const QUOTA_MSG = 'سالا الحد اليومي ديال البحث فـ YouTube. المغنيين اللي محفوظين باقيين خدامين، وعاود البحث غدا.';
@@ -9,7 +9,20 @@ const HELP = 'سلام 🎵\nصيفط ليا سمية شي مغني (راب، ر
 
 const json = (data, status = 200) => Response.json(data, { status });
 const appButton = (text, origin, id) => ({ text, web_app: { url: `${origin}/app${id ? `?a=${id}` : ''}` } });
-const errorText = (e) => (e instanceof QuotaError ? QUOTA_MSG : ERROR_MSG);
+
+const YOUTUBE_FIXES = {
+  API_KEY_INVALID: 'مفتاح YouTube غالط. عاود نقلو كامل وحطو فـ YOUTUBE_API_KEY.',
+  SERVICE_DISABLED: 'YouTube Data API v3 ما مفعّلاش فالمشروع ديال المفتاح.',
+  accessNotConfigured: 'YouTube Data API v3 ما مفعّلاش فالمشروع ديال المفتاح.',
+  API_KEY_SERVICE_BLOCKED: 'المفتاح ما مسموحش ليه بـ YouTube. زيد YouTube Data API v3 فـ API restrictions.',
+  API_KEY_HTTP_REFERRER_BLOCKED: 'بدل Application restrictions ديال المفتاح لـ None.',
+  API_KEY_IP_ADDRESS_BLOCKED: 'بدل Application restrictions ديال المفتاح لـ None.',
+};
+function errorText(e) {
+  if (e instanceof QuotaError) return QUOTA_MSG;
+  if (e instanceof YouTubeError) return `${YOUTUBE_FIXES[e.reason] ?? ERROR_MSG}\n(YouTube ${e.status}: ${e.reason})`;
+  return `${ERROR_MSG}\n(${/D1_|SQL/.test(e.message) ? 'database' : 'internal'})`;
+}
 
 async function onMessage(env, origin, msg) {
   const chat_id = msg.chat.id;

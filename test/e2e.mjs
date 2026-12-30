@@ -11,7 +11,7 @@ import { join } from 'node:path';
 const TOKEN = '123:TEST', BASE = 'http://127.0.0.1:8799';
 const CH = 'UC' + 'a'.repeat(22), vid = (i) => 'video' + String(i).padStart(6, '0');
 const calls = [];
-let ytHits = 0, quota = false;
+let ytHits = 0, quota = false, badKey = false;
 
 const fake = createServer(async (req, res) => {
   let body = ''; for await (const c of req) body += c;
@@ -19,6 +19,8 @@ const fake = createServer(async (req, res) => {
   const send = (d, s = 200) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(d)); };
   if (url.pathname.startsWith('/bot')) { calls.push([url.pathname.split('/').pop(), JSON.parse(body)]); return send({ ok: true }); }
   ytHits++;
+  if (badKey) return send({ error: { code: 400, errors: [{ reason: 'badRequest' }], details: [{ reason: 'API_KEY_INVALID' }] } }, 400);
+  assert.equal(p.get('key'), 'k');
   if (quota) return send({ error: { errors: [{ reason: 'quotaExceeded' }] } }, 403);
   if (url.pathname === '/search' && p.get('type') === 'channel') return send({ items: [{ id: { channelId: CH }, snippet: { title: 'Rap &amp; Co', thumbnails: {} } }] });
   if (url.pathname === '/search') return send({ items: [{ id: { videoId: vid(500) } }] });
@@ -34,7 +36,7 @@ const fake = createServer(async (req, res) => {
 }).listen(8798);
 
 const wr = spawn('npx', ['wrangler', 'dev', '--port', '8799', '--ip', '127.0.0.1', '--persist-to', mkdtempSync(join(tmpdir(), 'bot-')),
-  ...['BOT_TOKEN:' + TOKEN, 'YOUTUBE_API_KEY:k', 'TG_API_BASE:http://127.0.0.1:8798', 'YT_API_BASE:http://127.0.0.1:8798'].flatMap((v) => ['--var', v])],
+  ...['BOT_TOKEN:' + TOKEN, 'YOUTUBE_API_KEY: k ', 'TG_API_BASE:http://127.0.0.1:8798', 'YT_API_BASE:http://127.0.0.1:8798'].flatMap((v) => ['--var', v])],
 { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = ''; wr.stdout.on('data', (d) => log += d); wr.stderr.on('data', (d) => log += d);
 
@@ -77,7 +79,10 @@ try {
   assert.equal((await api('search?q=other')).status, 429);
   await hook({ message: { chat, from, text: 'someone new' } });
   assert.match(calls.at(-1)[1].text, /الحد اليومي/);
-  quota = false;
+  quota = false; badKey = true;
+  await hook({ message: { chat, from, text: 'bad key' } });
+  assert.match(calls.at(-1)[1].text, /YOUTUBE_API_KEY[^]*API_KEY_INVALID/);
+  badKey = false;
 
   const { chromium } = createRequire(import.meta.url)('playwright');
   browser = await chromium.launch();
