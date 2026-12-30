@@ -1,0 +1,14 @@
+name = "music-bot"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# No database_id: wrangler creates the database on the first deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "music-bot"
+
+# Secrets, set in the Cloudflare dashboard (never in this file):
+#   BOT_TOKEN        from @BotFather
+#   YOUTUBE_API_KEY  from Google Cloud (YouTube Data API v3)
+# Optional:
+#   ALLOWED_USERS    comma-separated Telegram user ids; empty = everyone

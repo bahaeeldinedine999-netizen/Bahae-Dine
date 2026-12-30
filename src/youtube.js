@@ -1,0 +1,108 @@
+import { cached, saveSources } from './db.js';
+
+const DAY = 86400;
+const MAX_PAGES = 20; // 50 videos each. Two requests per page must stay under Workers' free limit of 50.
+const MIN_SECONDS = 61; // drops Shorts
+
+export class QuotaError extends Error {}
+
+async function yt(env, path, params) {
+  const url = new URL(`${env.YT_API_BASE || 'https://www.googleapis.com/youtube/v3'}/${path}`);
+  for (const [k, v] of Object.entries({ ...params, key: env.YOUTUBE_API_KEY })) if (v) url.searchParams.set(k, v);
+  const res = await fetch(url);
+  if (res.ok) return res.json();
+  const body = await res.text();
+  if (/quotaExceeded|rateLimitExceeded/.test(body)) throw new QuotaError('YouTube quota exceeded');
+  const err = new Error(`YouTube ${path} ${res.status}: ${body.slice(0, 300)}`);
+  err.status = res.status;
+  throw err;
+}
+
+// search.list returns HTML-escaped titles.
+const unescape = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
+
+export const normalize = (q) => q.trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 80);
+
+async function queryId(q) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q));
+  return 'q' + [...new Uint8Array(hash).slice(0, 10)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Channels matching the name, then a YouTube-wide search for artists without their own channel. */
+export async function findArtists(env, text) {
+  const q = normalize(text);
+  if (!q) return [];
+  const channels = await cached(env.DB, `artists:${q}`, 7 * DAY, async () => {
+    const data = await yt(env, 'search', {
+      part: 'snippet', type: 'channel', maxResults: 6, q,
+      fields: 'items(id/channelId,snippet(title,thumbnails/default/url))',
+    });
+    return (data.items ?? []).map((i) => ({
+      id: i.id.channelId, name: unescape(i.snippet.title), thumb: i.snippet.thumbnails?.default?.url,
+    }));
+  });
+  const all = [...channels, { id: await queryId(q), name: text.trim().slice(0, 80), query: q }];
+  await saveSources(env.DB, all);
+  return all;
+}
+
+export function parseDuration(iso) {
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(iso ?? '');
+  if (!m) return 0;
+  const [d, h, min, s] = m.slice(1).map((x) => Number(x ?? 0));
+  return d * DAY + h * 3600 + min * 60 + s;
+}
+
+async function channelVideoIds(env, channelId) {
+  const ids = [];
+  let pageToken;
+  try {
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const data = await yt(env, 'playlistItems', {
+        part: 'contentDetails', maxResults: 50, pageToken,
+        playlistId: 'UU' + channelId.slice(2), // a channel's uploads playlist
+        fields: 'nextPageToken,items/contentDetails/videoId',
+      });
+      ids.push(...(data.items ?? []).map((x) => x.contentDetails.videoId));
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+    }
+  } catch (e) {
+    if (e.status !== 404) throw e; // 404: the channel has no uploads
+  }
+  return ids;
+}
+
+async function searchVideoIds(env, q) {
+  const ids = [];
+  let pageToken;
+  for (let i = 0; i < 2; i++) { // each search page is expensive in quota
+    const data = await yt(env, 'search', {
+      part: 'id', type: 'video', videoCategoryId: '10', videoEmbeddable: 'true', maxResults: 50, q, pageToken,
+      fields: 'nextPageToken,items/id/videoId',
+    });
+    ids.push(...(data.items ?? []).map((x) => x.id.videoId));
+    pageToken = data.nextPageToken;
+    if (!pageToken) break;
+  }
+  return ids;
+}
+
+export function getSongs(env, source) {
+  return cached(env.DB, `songs:${source.id}`, 3 * DAY, async () => {
+    const ids = [...new Set(source.query ? await searchVideoIds(env, source.query) : await channelVideoIds(env, source.id))];
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+    const pages = await Promise.all(chunks.map((c) => yt(env, 'videos', {
+      part: 'snippet,contentDetails,status', id: c.join(','), maxResults: 50,
+      fields: 'items(id,snippet(title,liveBroadcastContent),contentDetails/duration,status/embeddable)',
+    })));
+    return pages.flatMap((p) => p.items ?? [])
+      .map((v) => ({
+        id: v.id, title: v.snippet.title, artist: source.name, duration: parseDuration(v.contentDetails?.duration),
+        ok: v.status?.embeddable && v.snippet.liveBroadcastContent === 'none',
+      }))
+      .filter((v) => v.ok && v.duration >= MIN_SECONDS)
+      .map(({ ok, ...song }) => song);
+  });
+}
