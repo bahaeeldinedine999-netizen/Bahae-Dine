@@ -3,6 +3,8 @@ import { cached, saveSources } from './db.js';
 const DAY = 86400;
 const MAX_PAGES = 20; // 50 videos each. Two requests per page must stay under Workers' free limit of 50.
 const MIN_SECONDS = 61; // drops Shorts
+const MAX_SECONDS = 20 * 60; // drops full albums and mixes
+const TOP = 40;
 
 export class QuotaError extends Error {}
 
@@ -104,21 +106,25 @@ async function searchVideoIds(env, q) {
   return ids;
 }
 
-export function getSongs(env, source) {
-  return cached(env.DB, `songs:${source.id}`, 3 * DAY, async () => {
+/** The artist's most-viewed songs, best first. */
+export function getTopSongs(env, source) {
+  return cached(env.DB, `top:${source.id}`, 3 * DAY, async () => {
     const ids = [...new Set(source.query ? await searchVideoIds(env, source.query) : await channelVideoIds(env, source.id))];
     const chunks = [];
     for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
     const pages = await Promise.all(chunks.map((c) => yt(env, 'videos', {
-      part: 'snippet,contentDetails,status', id: c.join(','), maxResults: 50,
-      fields: 'items(id,snippet(title,liveBroadcastContent),contentDetails/duration,status/embeddable)',
+      part: 'snippet,contentDetails,statistics,status', id: c.join(','), maxResults: 50,
+      fields: 'items(id,snippet(title,categoryId,liveBroadcastContent),contentDetails/duration,statistics/viewCount,status/embeddable)',
     })));
-    return pages.flatMap((p) => p.items ?? [])
-      .map((v) => ({
-        id: v.id, title: v.snippet.title, artist: source.name, duration: parseDuration(v.contentDetails?.duration),
-        ok: v.status?.embeddable && v.snippet.liveBroadcastContent === 'none',
-      }))
-      .filter((v) => v.ok && v.duration >= MIN_SECONDS)
-      .map(({ ok, ...song }) => song);
+    const videos = pages.flatMap((p) => p.items ?? []).filter((v) => {
+      const seconds = parseDuration(v.contentDetails?.duration);
+      return v.status?.embeddable && v.snippet.liveBroadcastContent === 'none' && seconds >= MIN_SECONDS && seconds <= MAX_SECONDS;
+    });
+    // Prefer videos filed under Music, unless the channel barely uses that category.
+    const music = videos.filter((v) => v.snippet.categoryId === '10');
+    return (music.length >= 10 ? music : videos)
+      .sort((a, b) => Number(b.statistics?.viewCount ?? 0) - Number(a.statistics?.viewCount ?? 0))
+      .slice(0, TOP)
+      .map((v) => ({ id: v.id, title: v.snippet.title }));
   });
 }

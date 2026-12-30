@@ -3,7 +3,8 @@ const SCHEMA = [
   // An artist source is a YouTube channel, or a saved YouTube-wide search (query set).
   `CREATE TABLE IF NOT EXISTS sources (id TEXT PRIMARY KEY, name TEXT NOT NULL, thumb TEXT, query TEXT)`,
   `CREATE TABLE IF NOT EXISTS library (user_id TEXT, source_id TEXT, added INTEGER, PRIMARY KEY (user_id, source_id))`,
-  `CREATE TABLE IF NOT EXISTS favs (user_id TEXT, video_id TEXT, title TEXT, artist TEXT, duration INTEGER, added INTEGER, PRIMARY KEY (user_id, video_id))`,
+  // Audio files the user sent to the bot. Telegram stores the file; we keep its id.
+  `CREATE TABLE IF NOT EXISTS files (user_id TEXT, unique_id TEXT, file_id TEXT NOT NULL, label TEXT NOT NULL, added INTEGER, PRIMARY KEY (user_id, unique_id))`,
 ];
 
 let ready;
@@ -42,16 +43,17 @@ export const removeArtist = (db, user, id) =>
   db.prepare('DELETE FROM library WHERE user_id = ? AND source_id = ?').bind(user, id).run();
 
 export const listArtists = async (db, user) =>
-  (await db.prepare(`SELECT s.id, s.name, s.thumb FROM library l JOIN sources s ON s.id = l.source_id
+  (await db.prepare(`SELECT s.id, s.name FROM library l JOIN sources s ON s.id = l.source_id
     WHERE l.user_id = ? ORDER BY l.added DESC`).bind(user).all()).results;
 
-export const listFavs = async (db, user) =>
-  (await db.prepare(`SELECT video_id AS id, title, artist, duration FROM favs
-    WHERE user_id = ? ORDER BY added DESC`).bind(user).all()).results;
+export const addFile = (db, user, audio, label) =>
+  db.prepare('INSERT OR REPLACE INTO files (user_id, unique_id, file_id, label, added) VALUES (?, ?, ?, ?, ?)')
+    .bind(user, audio.file_unique_id, audio.file_id, label.toLowerCase(), Date.now()).run();
 
-export const addFav = (db, user, s) =>
-  db.prepare('INSERT OR IGNORE INTO favs (user_id, video_id, title, artist, duration, added) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(user, s.id, s.title, s.artist, s.duration, Date.now()).run();
+export const removeFile = async (db, user, uniqueId) =>
+  (await db.prepare('DELETE FROM files WHERE user_id = ? AND unique_id = ?').bind(user, uniqueId).run()).meta.changes > 0;
 
-export const removeFav = (db, user, id) =>
-  db.prepare('DELETE FROM favs WHERE user_id = ? AND video_id = ?').bind(user, id).run();
+/** The user's files, optionally only those whose artist or title contains the text. */
+export const listFiles = async (db, user, { text = '', limit, offset = 0 }) =>
+  (await db.prepare(`SELECT file_id FROM files WHERE user_id = ? AND (? = '' OR instr(label, ?) > 0)
+    ORDER BY added, rowid LIMIT ? OFFSET ?`).bind(user, text, text, limit, offset).all()).results.map((r) => r.file_id);
