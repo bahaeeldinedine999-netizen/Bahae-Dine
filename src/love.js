@@ -4,7 +4,8 @@ import { b64, sendPush, validSubscription, vapidKeys } from './push.js';
 
 const COOLDOWN = 1500; // ms between hearts
 const DAILY = 300;
-// What a heart says, by who sends it: a = Bahae, b = Nour
+const MAX_TEXT = 120;
+// What a heart says until its sender writes something else, by who sends it: a = Bahae, b = Nour
 const TEXT = { a: 'Tsabhii 3la khiir a 3amryy ❤️🥹', b: 'Kanbghiiiik 🥹' };
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -37,6 +38,8 @@ export async function love(env, req, url) {
   const other = await db.prepare('SELECT * FROM lovers WHERE owner = ? AND role != ?').bind(me.owner, me.role).first();
   const setSub = (role, sub) => db.prepare('UPDATE lovers SET sub = ? WHERE owner = ? AND role = ?').bind(sub, me.owner, role).run();
 
+  const textKey = (role) => `text:${me.owner}:${role}`;
+  const textOf = async (role) => (await db.prepare('SELECT value FROM settings WHERE key = ?').bind(textKey(role)).first())?.value ?? TEXT[role];
   const pushOther = async (body) => {
     const result = await sendPush(db, url.origin, JSON.parse(other.sub), { title: me.name, body, url: `/love/?k=${encodeURIComponent(other.token)}` });
     if (result === 'gone') await setSub(other.role, null);
@@ -45,10 +48,10 @@ export async function love(env, req, url) {
 
   switch (`${req.method} ${url.pathname}`) {
     case 'GET /love/api/state':
-      return json({ me: me.name, other: other.name, role: me.role, on: !!me.sub, otherOn: !!other.sub, vapid: (await vapidKeys(db)).publicKey });
+      return json({ me: me.name, other: other.name, role: me.role, text: await textOf(me.role), on: !!me.sub, otherOn: !!other.sub, vapid: (await vapidKeys(db)).publicKey });
     case 'POST /love/api/new': { // hearts not yet seen, marking them seen
       const { results } = await db.prepare('UPDATE hearts SET seen = 1 WHERE owner = ? AND role = ? AND seen = 0 RETURNING at').bind(me.owner, other.role).all();
-      return json({ count: results.length, text: TEXT[other.role], otherOn: !!other.sub });
+      return json({ count: results.length, text: await textOf(other.role), otherOn: !!other.sub });
     }
     case 'PUT /love/api/sub': {
       const sub = await req.json().catch(() => null);
@@ -61,6 +64,8 @@ export async function love(env, req, url) {
       await setSub(me.role, null);
       return json({ ok: true });
     case 'POST /love/api/heart': {
+      const body = await req.json().catch(() => null);
+      const written = typeof body?.text === 'string' ? [...body.text.replace(/\s+/g, ' ').trim()].slice(0, MAX_TEXT).join('') : '';
       const now = Date.now();
       const past = await db.prepare('SELECT MAX(at) AS last, COUNT(*) AS n FROM hearts WHERE owner = ? AND role = ? AND at > ?')
         .bind(me.owner, me.role, now - 86400e3).first();
@@ -69,8 +74,9 @@ export async function love(env, req, url) {
         db.prepare('INSERT INTO hearts (owner, role, at, seen) VALUES (?, ?, ?, 0)').bind(me.owner, me.role, now),
         db.prepare('DELETE FROM hearts WHERE owner = ? AND at < ?').bind(me.owner, now - 30 * 86400e3),
       ]);
+      if (written) await db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(textKey(me.role), written).run();
       if (!other.sub) return json({ result: 'waiting' });
-      const result = await pushOther(TEXT[me.role]);
+      const result = await pushOther(written || await textOf(me.role));
       return json({ result: result === 'gone' ? 'waiting' : result });
     }
   }

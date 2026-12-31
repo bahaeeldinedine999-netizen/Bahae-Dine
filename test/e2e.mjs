@@ -136,6 +136,14 @@ try {
   assert.deepEqual([got.count, got.text], [2, 'Tsabhii 3la khiir a 3amryy ❤️🥹']);
   assert.equal((await love(hers, 'POST', 'new')).count, 0);
   assert.equal((await love(mine, 'POST', 'new')).count, 0);
+  await nap(); await love(mine, 'POST', 'heart', { text: `  Sba7\n lkhiir ${'x'.repeat(200)}` });
+  const custom = JSON.parse(ece.decrypt(pushes.at(-1).body, { version: 'aes128gcm', privateKey: phone, authSecret: auth }).toString()).body;
+  assert.ok(custom.startsWith('Sba7 lkhiir xx') && custom.length === 120);
+  assert.equal((await love(hers, 'POST', 'new')).text, custom);
+  assert.equal((await love(mine, 'GET', 'state')).text, custom, 'kept for next time');
+  assert.equal((await love(hers, 'GET', 'state')).text, 'Kanbghiiiik 🥹');
+  await nap(); await love(mine, 'POST', 'heart', { text: ' ' });
+  assert.equal((await love(hers, 'POST', 'new')).text, custom, 'an empty box keeps the last text');
   pushStatus = 410; await nap(); assert.equal((await love(mine, 'POST', 'heart')).result, 'waiting');
   assert.equal((await love(mine, 'GET', 'state')).otherOn, false, 'dead subscriptions are dropped');
 
