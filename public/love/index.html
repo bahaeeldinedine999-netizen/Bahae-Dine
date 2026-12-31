@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#520822">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nour">
-<title>Nour</title>
+<meta name="apple-mobile-web-app-title" content="Bahae">
+<title>Bahae</title>
 <link rel="apple-touch-icon" href="icon.png">
 <script>
 // The secret key travels in the start address: an installed app does not share Safari's storage.
@@ -23,19 +23,19 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{color-scheme:dark;background:#520822 radial-gradient(ellipse 85% 52% at 50% 46%,#a3123c 0,#520822 55%,#1a020b 100%);color:#fff1e8;font:17px/1.55 system-ui,"Geeza Pro","Noto Sans Arabic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
-h1{margin:8vh 0 0;font-size:30px;line-height:1.3;font-weight:700;min-height:2.6em;max-width:16em;text-wrap:balance}
+h1{margin:8vh 0 0;font-size:30px;line-height:1.3;font-weight:700;min-height:2.6em;max-width:16em;text-wrap:balance;white-space:pre-line}
 #tap{position:fixed;left:50%;top:50%;width:min(66vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
 #tap:focus-visible{outline:3px solid #ffd9c8}
 #note{margin:0;min-height:3.1em;color:#f3c3b8;max-width:24em}
 #bell{border:1px solid #f3c3b866;border-radius:99px;background:none;color:#fff1e8;font:inherit;font-size:15px;min-height:44px;padding:0 20px;cursor:pointer}
-#card{position:fixed;inset:auto 0 0;background:#fffaf6;color:#40101d;border-radius:28px 28px 0 0;padding:28px 24px max(28px,env(safe-area-inset-bottom));max-width:560px;margin:auto;box-shadow:0 -20px 60px #0006}
+#card{position:fixed;inset:auto 0 0;background:#fffaf6;color:#40101d;border-radius:28px 28px 0 0;padding:28px 24px max(28px,env(safe-area-inset-bottom));max-width:560px;margin:auto;text-align:center;box-shadow:0 -20px 60px #0006}
 #card h2{margin:0 0 8px;font-size:24px;line-height:1.35}
 #card p{margin:0 0 16px}
-#card ol{margin:0 0 16px;padding:0 22px 0 0}#card li{margin:8px 0}
+#card img{border-radius:20px;display:block;margin:0 auto 10px}
+#card ol{display:inline-block;text-align:start;margin:0 0 16px;padding:0 22px 0 0}#card li{margin:8px 0}
 #card svg{width:22px;height:22px;vertical-align:-5px}
 #card button{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:#c8062f;color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
 #card button+button{background:none;color:#7a3a45;font-weight:400;font-size:16px;margin-top:6px}
-bdi{font-weight:700}
 </style>
 </head>
 <body>
@@ -86,16 +86,15 @@ $('bell').onclick = async () => {
 };
 const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg>';
 function invite() {
-  const c = $('card'), who = `<bdi>${state.other}</bdi>`;
-  const what = `<p>ملي يورك ${who} على القلب، كيوصلك إشعار فالتيليفون. وتقدر توقفها إمتى ما بغيتي.</p>`;
+  const c = $('card'), logo = '<img src="icon.png" alt="" width="84" height="84"><h2>Bahae</h2>';
   if (inApp) {
-    c.innerHTML = `<h2>حل هاد الرابط فـ ${ios ? 'Safari' : 'Chrome'}</h2><p>هنا الإشعارات ما كيخدموش. ورك على <b>⋯</b> الفوق، واختار <b>${ios ? 'Open in Safari' : 'Open in Chrome'}</b>.</p><button id="copy">نقل الرابط</button><button id="later">من بعد</button>`;
+    c.innerHTML = `${logo}<p>ورك على <b>⋯</b> الفوق، واختار <b>${ios ? 'Open in Safari' : 'Open in Chrome'}</b></p><button id="copy">نقل الرابط</button><button id="later">من بعد</button>`;
   } else if (ios && !installed) {
-    c.innerHTML = `<h2>قلوب ${who} كيتسناوك ❤️</h2>${what}<ol><li>ورك على ${SHARE} <b>Share</b></li><li>اختار <b>Add to Home Screen</b></li><li>حل أيقونة <b>Nour</b> من الشاشة، وورك على <b>قبلت</b></li></ol><button id="later">فهمت</button>`;
+    c.innerHTML = `${logo}<ol><li>ورك على ${SHARE} <b>Share</b></li><li>اختار <b>Add to Home Screen</b></li><li>حل <b>Bahae</b> من الشاشة</li></ol><button id="later">واخا</button>`;
   } else if (!canPush) {
-    c.innerHTML = `<h2>هاد المتصفح ما كيدعمش الإشعارات</h2><p>${ios ? 'خاص الأيفون يكون محدث لـ iOS 16.4 ولا كثر.' : 'جرب تحل الرابط فـ Chrome.'}</p><button id="later">واخا</button>`;
+    c.innerHTML = `${logo}<p>${ios ? 'خاص الأيفون يكون محدث لـ iOS 16.4 ولا كثر.' : 'حل الرابط فـ Chrome.'}</p><button id="later">واخا</button>`;
   } else {
-    c.innerHTML = `<h2>تبغي توصلك قلوب ${who}؟</h2>${what}<button id="yes">قبلت ❤️</button><button id="later">من بعد</button>`;
+    c.innerHTML = `${logo}<p>إشعارات من ${state.other}</p><button id="yes">موافق</button><button id="later">من بعد</button>`;
   }
   const close = () => { c.hidden = true; $('tap').hidden = false; bell(); };
   c.hidden = false; $('tap').hidden = $('bell').hidden = true;
@@ -105,7 +104,7 @@ function invite() {
     // Asked straight from the tap: browsers ignore requests that come later.
     const ok = await Notification.requestPermission();
     if (ok !== 'granted') { close(); return note('الإشعارات مسدودين. تقدر تفتحهم من إعدادات التيليفون.', 9000); }
-    try { await subscribe(); close(); burst(50); note('صافي، تربطتو ❤️'); } catch (e) { console.error(e); close(); note('ما خدماتش، عاود جرب.'); }
+    try { await subscribe(); close(); burst(50); note('❤️'); } catch (e) { console.error(e); close(); note('ما خدماتش، عاود جرب.'); }
   };
 }
 
@@ -128,7 +127,7 @@ async function check() {
     const { count, otherOn } = await api('POST', 'new');
     if (otherOn !== state.otherOn) { state.otherOn = otherOn; idle(); }
     if (count) {
-      $('title').textContent = `${state.other} كيقول ليك: توحشتك ❤️`; navigator.vibrate?.([90, 60, 160]); burst(90);
+      $('title').textContent = `${state.other} \nKanbghiiiik 🥹`; navigator.vibrate?.([90, 60, 160]); burst(90);
       note(count > 1 ? `${count} ديال القلوب وصلوك` : 'وصلك قلب', 9000);
     }
   } catch {}

@@ -24,7 +24,7 @@ export async function love(env, req, url) {
   const key = req.headers.get('x-key') ?? url.searchParams.get('k') ?? '';
   if (url.pathname === '/love/manifest.json') {
     return new Response(JSON.stringify({
-      name: 'Nour', short_name: 'Nour', id: '/love/', scope: '/love/', display: 'standalone',
+      name: 'Bahae', short_name: 'Bahae', id: '/love/', scope: '/love/', display: 'standalone',
       start_url: `/love/?k=${encodeURIComponent(key)}`, background_color: '#520822', theme_color: '#520822',
       icons: [{ src: '/love/icon.png', sizes: '512x512', type: 'image/png' }],
     }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-store' } });
@@ -62,7 +62,7 @@ export async function love(env, req, url) {
       ]);
       if (!other.sub) return json({ result: 'waiting' });
       const result = await sendPush(db, url.origin, JSON.parse(other.sub), {
-        title: `${me.name} ❤️`, body: me.role === 'a' ? 'توحشتك يا نور' : 'توحشتك يا بهاء', url: `/love/?k=${encodeURIComponent(other.token)}`,
+        title: me.name, body: 'Kanbghiiiik 🥹', url: `/love/?k=${encodeURIComponent(other.token)}`,
       });
       if (result === 'gone') await setSub(other.role, null);
       return json({ result: result === 'gone' ? 'waiting' : result });
