@@ -127,10 +127,10 @@ async function check() {
   if (checking || document.hidden || !state) return;
   checking = true;
   try {
-    const { count, otherOn } = await api('POST', 'new');
+    const { count, text, otherOn } = await api('POST', 'new');
     if (otherOn !== state.otherOn) { state.otherOn = otherOn; idle(); }
     if (count) {
-      $('title').textContent = `${state.other} \nKanbghiiiik 🥹`; navigator.vibrate?.([90, 60, 160]); burst(90);
+      $('title').textContent = `${state.other} \n${text}`; navigator.vibrate?.([90, 60, 160]); burst(90);
       note(count > 1 ? `${count} ديال القلوب وصلوك` : 'وصلك قلب', 9000);
     }
   } catch {}

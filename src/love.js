@@ -4,6 +4,8 @@ import { b64, sendPush, validSubscription, vapidKeys } from './push.js';
 
 const COOLDOWN = 1500; // ms between hearts
 const DAILY = 300;
+// What a heart says, by who sends it: a = Bahae, b = Nour
+const TEXT = { a: 'Tsabhii 3la khiir a 3amryy ❤️🥹', b: 'Kanbghiiiik 🥹' };
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
 
 /** The pair owned by a Telegram user, created once. Returns both secret links' keys. */
@@ -46,7 +48,7 @@ export async function love(env, req, url) {
       return json({ me: me.name, other: other.name, role: me.role, on: !!me.sub, otherOn: !!other.sub, vapid: (await vapidKeys(db)).publicKey });
     case 'POST /love/api/new': { // hearts not yet seen, marking them seen
       const { results } = await db.prepare('UPDATE hearts SET seen = 1 WHERE owner = ? AND role = ? AND seen = 0 RETURNING at').bind(me.owner, other.role).all();
-      return json({ count: results.length, otherOn: !!other.sub });
+      return json({ count: results.length, text: TEXT[other.role], otherOn: !!other.sub });
     }
     case 'PUT /love/api/sub': {
       const sub = await req.json().catch(() => null);
@@ -68,7 +70,7 @@ export async function love(env, req, url) {
         db.prepare('DELETE FROM hearts WHERE owner = ? AND at < ?').bind(me.owner, now - 30 * 86400e3),
       ]);
       if (!other.sub) return json({ result: 'waiting' });
-      const result = await pushOther('Kanbghiiiik 🥹');
+      const result = await pushOther(TEXT[me.role]);
       return json({ result: result === 'gone' ? 'waiting' : result });
     }
   }

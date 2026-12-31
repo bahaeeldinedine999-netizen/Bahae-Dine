@@ -127,12 +127,13 @@ try {
   const nap = () => new Promise((r) => setTimeout(r, 1550));
   await nap(); assert.equal((await love(mine, 'POST', 'heart')).result, 'sent');
   const text = ece.decrypt(pushes[0].body, { version: 'aes128gcm', privateKey: phone, authSecret: auth }).toString();
-  assert.deepEqual([JSON.parse(text).title, JSON.parse(text).body, JSON.parse(text).url], ['Bahae', 'Kanbghiiiik 🥹', `/love/?k=${hers}`]);
+  assert.deepEqual([JSON.parse(text).title, JSON.parse(text).body, JSON.parse(text).url], ['Bahae', 'Tsabhii 3la khiir a 3amryy ❤️🥹', `/love/?k=${hers}`]);
   const [, h, c, sig, k] = pushes[0].headers.authorization.match(/^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/), pt = Buffer.from(k, 'base64url');
   const pub = createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: pt.subarray(1, 33).toString('base64url'), y: pt.subarray(33).toString('base64url') } });
   assert.ok(verify('sha256', Buffer.from(`${h}.${c}`), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url')));
   assert.equal(k, st.vapid);
-  assert.equal((await love(hers, 'POST', 'new')).count, 2);
+  const got = await love(hers, 'POST', 'new');
+  assert.deepEqual([got.count, got.text], [2, 'Tsabhii 3la khiir a 3amryy ❤️🥹']);
   assert.equal((await love(hers, 'POST', 'new')).count, 0);
   assert.equal((await love(mine, 'POST', 'new')).count, 0);
   pushStatus = 410; await nap(); assert.equal((await love(mine, 'POST', 'heart')).result, 'waiting');
