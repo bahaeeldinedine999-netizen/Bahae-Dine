@@ -211,10 +211,10 @@ const white = '#fffaf6', red = '#c8062f', pearl = satin(white), dark = satin('#3
 const bot = new THREE.Group(); scene.add(bot);
 const body = new THREE.Group(); body.position.y = .16; bot.add(body);
 
-const badge = document.createElement('canvas'); badge.width = badge.height = 512;
+const badge = document.createElement('canvas'); badge.width = badge.height = 1024;
 const badgeTex = new THREE.CanvasTexture(badge); badgeTex.encoding = THREE.sRGBEncoding; badgeTex.anisotropy = 8;
 function drawBadge() {
-  const g = badge.getContext('2d'); g.fillStyle = white; g.fillRect(0, 0, 512, 512);
+  const g = badge.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = white; g.fillRect(0, 0, 512, 512);
   const ao = g.createRadialGradient(256, 0, 40, 256, 0, 200); ao.addColorStop(0, '#c98f8c'); ao.addColorStop(1, '#c98f8c00');
   g.fillStyle = ao; g.fillRect(0, 0, 512, 512);                      // the head's shade on the chest
   g.fillStyle = '#a8505a'; g.font = 'italic 800 80px "Playfair Display", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -224,24 +224,32 @@ drawBadge(); document.fonts?.load('italic 800 80px "Playfair Display"').then(() 
 mesh(pebble(.5, .52, .44, .86), satin('#ffffff', { map: badgeTex, roughness: .28 }), body, 0, .5, 0);
 const belt = mesh(new THREE.TorusGeometry(.445, .018, 10, 64), gold, body, 0, .2, 0); belt.rotation.x = Math.PI / 2; belt.scale.set(1, .88, 1);
 mesh(new THREE.CylinderGeometry(.2, .24, .16, 32), dark, body, 0, 1.03, 0);
-const feet = [-1, 1].map((s) => mesh(pebble(.22, .13, .29, .8, 24), pearl, bot, s * .24, .12, .06));
+for (const [y, r1] of [[1, .235], [1.050, .222]]) mesh(new THREE.TorusGeometry(r1, .012, 8, 48), gold, body, 0, y, 0).rotation.x = Math.PI / 2;
+const feet = [-1, 1].map((s) => mesh(pebble(.22, .13, .29, .8, 28), pearl, bot, s * .24, .12, .06));
+feet.forEach((f) => mesh(pebble(.226, .035, .296, .8, 28), gold, f, 0, -.085, 0));
 
 const arms = [-1, 1].map((s) => {
   const a = new THREE.Group(); a.position.set(s * .47, .76, .02); body.add(a);
   mesh(new THREE.SphereGeometry(.115, 24, 18), gold, a);
   mesh(pebble(.088, .24, .088, .85, 20), pearl, a, 0, -.24, 0);
-  mesh(pebble(.125, .125, .125, .9, 20), pearl, a, 0, -.49, 0);
+  mesh(new THREE.TorusGeometry(.082, .016, 10, 32), gold, a, 0, -.41, 0).rotation.x = Math.PI / 2;
+  mesh(pebble(.125, .13, .115, .9, 24), pearl, a, 0, -.5, 0);
+  mesh(pebble(.045, .085, .05, 1, 14), pearl, a, -s * .1, -.47, .05).rotation.z = -s * .5;   // thumb
   return a;
 });
 
 const head = new THREE.Group(); head.position.y = 1.08; body.add(head);
-mesh(pebble(.84, .62, .62, .72, 56), gloss(white), head, 0, .58, 0);
-const face = document.createElement('canvas'); face.width = 512; face.height = 368;
-const fg = face.getContext('2d'), faceTex = new THREE.CanvasTexture(face); faceTex.encoding = THREE.sRGBEncoding; faceTex.generateMipmaps = false; faceTex.minFilter = THREE.LinearFilter;
-mesh(pebble(.7, .48, .3, .66, 56), gloss('#0f0408', { roughness: .16, emissive: new THREE.Color('#fff'), emissiveMap: faceTex, emissiveIntensity: 1.250, envMapIntensity: .55 }), head, 0, .57, .375);
+const shell = gloss(white, { envMapIntensity: .95 });
+mesh(pebble(.84, .62, .62, .72, 72), shell, head, 0, .58, 0);
+mesh(pebble(.735, .515, .28, .66, 72), gold, head, 0, .57, .368);              // bezel
+for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(.022, 14, 10), gold, head, s * .3, 1.135, .3);
+const face = document.createElement('canvas'); face.width = 896; face.height = 644;
+const fg = face.getContext('2d'), faceTex = new THREE.CanvasTexture(face); faceTex.encoding = THREE.sRGBEncoding; faceTex.anisotropy = 4; faceTex.generateMipmaps = false; faceTex.minFilter = THREE.LinearFilter;
+mesh(pebble(.7, .48, .3, .66, 72), gloss('#0f0408', { roughness: .16, emissive: new THREE.Color('#fff'), emissiveMap: faceTex, emissiveIntensity: 1.250, envMapIntensity: .55 }), head, 0, .57, .375);
 for (const s of [-1, 1]) {
   const ear = mesh(new THREE.CylinderGeometry(.2, .23, .13, 40), gold, head, s * .87, .58, 0); ear.rotation.z = -s * Math.PI / 2;
-  const cap = mesh(new THREE.CylinderGeometry(.11, .13, .07, 32), pearl, head, s * .95, .58, 0); cap.rotation.z = -s * Math.PI / 2;
+  const cap = mesh(new THREE.CylinderGeometry(.13, .15, .07, 40), pearl, head, s * .95, .58, 0); cap.rotation.z = -s * Math.PI / 2;
+  const h = mesh(heartHi, satin('#d00634'), head, s * .985, .58, 0); h.scale.set(.07, .07, .05); h.rotation.y = s * Math.PI / 2;
 }
 const antenna = new THREE.Group(); antenna.position.set(0, 1.17, 0); head.add(antenna);
 mesh(new THREE.CylinderGeometry(.022, .03, .3, 12), dark, antenna, 0, .13, 0);
@@ -279,21 +287,20 @@ const letters = [], words = new THREE.Group(); scene.add(words);
       const c = document.createElement('canvas'); c.width = c.height = 256;
       const q = c.getContext('2d'); q.font = '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(e, 128, 140);
       const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-      const o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.200, 1.200), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+      const o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.200, 1.200), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
       m.scale.setScalar(unit * em); m.position.z = .06; o.add(m);
       add(o, (w + em * (.62 + i * 1.020) - full / 2) * unit, 2);
     });
   });
 }
 
-// ---------- particles: hearts and tears
+// ---------- particles: hearts
 function swarm(geo, mat, n, colors) {
   const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; scene.add(m);
   if (colors) for (let i = 0; i < n; i++) m.setColorAt(i, lin(colors[i % colors.length]));
   return { m, next: 0, p: Array.from({ length: n }, () => ({ x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, s: 0, life: 0, r: rnd(0, 6), w: rnd(-3, 3) })) };
 }
 const hearts = swarm(heartLo, new THREE.MeshStandardMaterial({ roughness: .22, metalness: .35 }), 90, ['#d00634', '#eeb09a', '#ffe9dd', '#a80428']);
-const tears = swarm(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: lin('#7fd8ff'), roughness: .05, metalness: .1 }), 36);
 const bokehTex = glowTex([[0, 'rgba(255,190,170,.9)'], [.6, 'rgba(255,150,140,.55)'], [.8, 'rgba(255,130,130,.18)'], [1, 'rgba(255,120,120,0)']]);
 const bokeh = Array.from({ length: 16 }, (_, i) => {
   const b = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bokehTex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
@@ -321,7 +328,9 @@ function run(s, dt, g, drag, fade) {
 }
 
 // ---------- LED face
-const LED = '#ffe4e6', TEAR = '#7fdcff', HOT = '#ff3b66';
+const LED = '#ffe4e6', HOT = '#ff3b66';
+const glass = fg.createRadialGradient(256, 190, 20, 256, 190, 290);
+glass.addColorStop(0, '#2b0c17'); glass.addColorStop(1, '#000');
 function ledHeart(x, y, r) {
   fg.fillStyle = HOT; fg.beginPath(); fg.moveTo(x, y + r);
   fg.bezierCurveTo(x - r * 1.9, y - r * .2, x - r * .9, y - r * 1.300, x, y - r * .4);
@@ -329,7 +338,7 @@ function ledHeart(x, y, r) {
 }
 function pill(x, y, w, h) { const r = Math.min(w, h) / 2; fg.beginPath(); fg.moveTo(x - w / 2 + r, y - h / 2); for (const [cx, cy, a] of [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]]) fg.arc(x + cx * (w / 2 - r), y + cy * (h / 2 - r), r, a * Math.PI / 180, (a + 90) * Math.PI / 180); fg.closePath(); fg.fill(); }
 function drawFace(mode, lx, ly, talk) {
-  fg.globalAlpha = 1; fg.fillStyle = '#000'; fg.fillRect(0, 0, 512, 368);
+  fg.setTransform(1.750, 0, 0, 1.750, 0, 0); fg.globalAlpha = 1; fg.fillStyle = glass; fg.fillRect(0, 0, 512, 368);
   const L = 164 + lx * 20, R = 348 + lx * 20, Y = 158 - ly * 16;
   fg.lineCap = 'round'; fg.lineJoin = 'round'; fg.strokeStyle = fg.fillStyle = LED;
   if (mode === 'idle') {
@@ -348,23 +357,37 @@ function drawFace(mode, lx, ly, talk) {
   } else if (mode === 'love') {
     const k = 1 + .14 * Math.sin(time * 11); ledHeart(158, 156, 54 * k); ledHeart(354, 156, 54 * k);
     fg.beginPath(); fg.arc(256, 212, 46, 0, Math.PI); fg.closePath(); fg.fillStyle = LED; fg.fill();
-  } else {                                     // crying, like the emoji
-    const sob = Math.sin(time * 17) * 4;
-    fg.fillStyle = TEAR; for (const x of [152, 360]) { fg.beginPath(); fg.moveTo(x - 27, 146); fg.lineTo(x + 27, 146); fg.lineTo(x + 33, 368); fg.lineTo(x - 33, 368); fg.fill(); }
-    fg.strokeStyle = '#d9f6ff'; fg.lineWidth = 7;
-    for (const x of [152, 360]) for (let i = 0; i < 4; i++) { const y = 160 + (i * 56 + time * 260) % 224; fg.beginPath(); fg.moveTo(x - 10 + i % 2 * 20, y); fg.lineTo(x - 10 + i % 2 * 20, y + 22); fg.stroke(); }
-    fg.strokeStyle = LED; fg.lineWidth = 15;
-    for (const [x, s] of [[152, 1], [360, -1]]) {
-      fg.beginPath(); fg.moveTo(x - 46, 134 + sob); fg.quadraticCurveTo(x, 162 + sob, x + 46, 134 + sob); fg.stroke();
-      fg.beginPath(); fg.moveTo(x - s * 38, 88 + sob); fg.lineTo(x + s * 32, 70 + sob); fg.stroke();
+  } else {                                     // shy: looks away, peeks, squeezes his eyes shut
+    const wob = Math.sin(time * 9) * 1.500;
+    if (mode === 'squeeze') {
+      fg.lineWidth = 15;
+      for (const [x, k] of [[160, 1], [352, -1]]) { fg.beginPath(); fg.moveTo(x - k * 34, 118 + wob); fg.lineTo(x + k * 28, 150 + wob); fg.lineTo(x - k * 34, 182 + wob); fg.stroke(); }
+    } else {
+      const open = 1 - bump(1.700, .07, time % 2.300) * (still ? 0 : .94), h = 86 * open;
+      for (const x of [160, 352]) {
+        const X = x + lx * 16, y = 152 - ly * 12;
+        fg.fillStyle = LED; pill(X, y, 62, Math.max(9, h));
+        if (open > .6) {
+          fg.fillStyle = '#2b0c17'; fg.beginPath(); fg.ellipse(X + lx * 12, y - ly * 14, 20, 25, 0, 0, 7); fg.fill();
+          fg.fillStyle = '#fff'; fg.beginPath(); fg.arc(X + lx * 12 + 7, y - ly * 14 - 9, 7.500, 0, 7); fg.fill();
+        }
+      }
+      fg.strokeStyle = LED; fg.lineWidth = 9;                          // worried little brows
+      for (const [x, k] of [[160, 1], [352, -1]]) { fg.beginPath(); fg.moveTo(x - k * 30, 88 + wob); fg.quadraticCurveTo(x, 74 + wob, x + k * 28, 70 + wob); fg.stroke(); }
     }
-    fg.fillStyle = LED; fg.beginPath(); fg.ellipse(256, 246 + sob, 44, 48, 0, 0, 7); fg.fill();
-    fg.fillStyle = HOT; fg.beginPath(); fg.ellipse(256, 274 + sob, 28, 17, 0, 0, 7); fg.fill();
+    for (const x of [92, 420]) {                                       // blush with its little strokes
+      const q = fg.createRadialGradient(x, 220, 4, x, 220, 58); q.addColorStop(0, '#ff4f78'); q.addColorStop(.5, '#ff4f7899'); q.addColorStop(1, '#ff4f7800');
+      fg.fillStyle = q; fg.fillRect(x - 60, 160, 120, 120);
+      fg.strokeStyle = '#ffc2cf'; fg.lineWidth = 6; for (const o of [-20, 0, 20]) { fg.beginPath(); fg.moveTo(x + o + 6, 208); fg.lineTo(x + o - 6, 232); fg.stroke(); }
+    }
+    fg.strokeStyle = LED; fg.lineWidth = 11; fg.beginPath(); fg.moveTo(222, 234 + wob);   // wavy smile
+    fg.bezierCurveTo(232, 254 + wob, 246, 254 + wob, 256, 238 + wob); fg.bezierCurveTo(266, 254 + wob, 280, 254 + wob, 290, 234 + wob); fg.stroke();
   }
   faceTex.needsUpdate = true;
 }
 
 // ---------- pointer and layout
+const pale = lin(white), flush = lin('#ffb9bd');
 let frame = 0, tx = 0, ty = 0, px = 0, py = 0, seenPointer = -9, fired = 0, tapped = -9;
 const canvas = $('scene');
 const look = (e) => { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; seenPointer = time; };
@@ -409,18 +432,23 @@ function draw(dt = 0) {
     b.position.set(u.x + Math.sin(t * .13 + i) * .3, u.y + Math.sin(t * u.w * .5 + i * 2) * .2, u.z); b.visible = show > 0;
   });
 
-  // Bahae: drops in, breathes, then squat, jump and spin, land, sob
+  // Bahae: drops in, breathes, then squat, jump and spin, land, turn shy
   const drop = still ? 1 : clamp(t / .5), land = still ? 0 : bump(.58, .1, t) - .45 * bump(.8, .1, t);
   const squat = after ? step(.1, .38, s) - step(.4, .5, s) : 0, air = clamp((s - .45) / .75), up = after ? 4 * air * (1 - air) : 0;
   const thud = after ? bump(1.260, .09, s) - .4 * bump(1.480, .1, s) : 0;
-  const sobbing = after ? step(2.700, 3.100, s) : 0, breathe = still ? 0 : Math.sin(t * 2.400) * .012;
-  const squash = 1 + breathe - land * .2 - squat * .2 - thud * .2 + up * .06 + sobbing * Math.sin(t * 17) * .008;
+  const shy = after ? step(2.700, 3.400, s) : 0, breathe = still ? 0 : Math.sin(t * 2.400) * .012;
+  const squash = 1 + breathe - land * .2 - squat * .2 - thud * .2 + up * .06;
   bot.position.y = 3.600 * (1 - drop * drop) + up * .85;
   bot.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
   const spin = step(.45, 1.200, s) * Math.PI * 2;
-  bot.rotation.y = px * .12 + (after ? spin : 0);
+  // Shy routine, 8 s: look away, hide behind the heart, peek at her, squeeze eyes shut
+  const c8 = still ? 1.200 : Math.max(0, s - 2.700) % 8, hide = shy * (still ? 0 : step(1.800, 2.500, c8) - step(6.600, 7.300, c8));
+  const peek = shy * (step(3.400, 3.700, c8) - step(5, 5.300, c8)), squeeze = shy > .5 && !still && c8 > 5.200 && c8 < 6.700, away = shy * (1 - peek);
+  bot.rotation.y = px * .12 + (after ? spin : 0) + away * .16 + shy * Math.sin(t * 1.500) * .07;
+  bot.rotation.z = shy * Math.sin(t * 1.500) * .025;
+  shell.color.lerpColors(pale, flush, shy * .55);
   feet.forEach((f, i) => { f.rotation.x = up * .7; f.position.y = .12 - up * .05; });
-  head.rotation.set(-py * .2 + (after ? -.06 * sobbing : .05), px * .32, Math.sin(t * 1.300) * .045 + (t - tapped < .6 ? Math.sin((t - tapped) * 20) * .08 * (1 - (t - tapped) / .6) : 0));
+  head.rotation.set(mix(-py * .2, 0, shy) + (after ? 0 : .05) + shy * mix(.16, .06, peek) , mix(px * .32, .2 - peek * .36, shy), Math.sin(t * 1.300) * .045 - shy * .09 + (squeeze ? Math.sin(t * 22) * .018 : 0) + (t - tapped < .6 ? Math.sin((t - tapped) * 20) * .08 * (1 - (t - tapped) / .6) : 0));
   head.position.y = 1.080 + breathe * .8;
   const lift = clamp(1 - bot.position.y * .55); botShadow.material.opacity = lift * mix(.8, 1, show); botShadow.scale.setScalar(1 + bot.position.y * .3);
   antenna.rotation.z = Math.sin(t * 5) * .06 + thud * .5 + land * .4;
@@ -429,19 +457,15 @@ function draw(dt = 0) {
   // Arms: one waves and one points at the button, then both up, then around the heart
   const cheer = after ? step(.4, .6, s) - step(1.100, 1.400, s) : 0, hold = after ? step(1.150, 1.450, s) : 0, calm = 1 - Math.max(cheer, hold);
   const wave = Math.sin(t * 5.200) * .2 * (still ? 0 : 1), hello = still ? 1 : step(.9, 1.200, t);
-  arms[1].rotation.set(-1.330 * hold - .1 * calm, 0, calm * mix(.25, 2.300 + wave, hello) + cheer * 2.700 - hold * .1);
-  arms[0].rotation.set(-1.330 * hold - calm * hello * (.75 + Math.sin(t * 5) * .1), 0, -(calm * .25 - calm * hello * .1 + cheer * 2.700) + hold * .1);
+  arms[1].rotation.set(-(1.330 + hide * .72) * hold - .1 * calm, 0, calm * mix(.25, 2.300 + wave, hello) + cheer * 2.700 - hold * .1);
+  arms[0].rotation.set(-(1.330 + hide * .72) * hold - calm * hello * (.75 + Math.sin(t * 5) * .1), 0, -(calm * .25 - calm * hello * .1 + cheer * 2.700) + hold * .1);
   const beat = Math.max(0, Math.sin(t * 6.600)) ** 4 * .06;
+  hug.position.set(0, .5 + hide * .47, .56 + hide * .27);
   hug.scale.setScalar(Math.max(1e-4, pop((s - 1.250) / 1) * (1 + (still ? 0 : beat)))); hug.visible = after && s > 1.250;
 
   // Face
   const talking = !after && t > 1.200 && t < 2.700 && !still;
-  const cycle = (s - 1.300) % 6;
-  if (still || !(frame++ & 1)) drawFace(!after ? 'idle' : s < 1.300 ? 'wow' : still || cycle > 1.600 ? 'cry' : 'love', px, py, talking ? Math.abs(Math.sin(t * 13)) : 0);
-  if (after && !still && s > 1.300 && cycle > 1.600 && Math.random() < dt * 12) {
-    const side = Math.random() < .5 ? -1 : 1;
-    spawn(tears, { x: side * .62, y: 1.720, z: .62, vx: side * rnd(.7, 1.500), vy: rnd(1, 2), vz: rnd(.1, .6), s: rnd(.02, .042) });
-  }
+  if (still || !(frame++ & 1)) drawFace(!after ? 'idle' : s < 1.300 ? 'wow' : !still && s < 2.900 ? 'love' : squeeze ? 'squeeze' : 'shy', mix(px, peek ? -.1 : .85, shy), mix(py, peek > .5 ? .1 : -.8, shy), talking ? Math.abs(Math.sin(t * 13)) : 0);
 
   // Button
   const rise = still ? 1 : pop((t - 1.700) / 1.100), gone = after ? step(.3, .5, s) : 0, pulse = still ? 0 : t * .9 % 1;
@@ -462,7 +486,7 @@ function draw(dt = 0) {
     o.rotation.set(0, (1 - f) * 2 * (u.x > 0 ? 1 : -1) + px * .16, still ? 0 : Math.sin(t * 1.700 + u.i) * .035);
   }
 
-  run(hearts, dt, after && s > 2 ? .6 : 3.200, .9, .3); run(tears, dt, 6, .1, .8);
+  run(hearts, dt, after && s > 2 ? .6 : 3.200, .9, .3);
 
   // Camera: close on him, then back and up for the message
   const c = step(.4, 1.700, s);
@@ -492,11 +516,13 @@ if (still) { setTimeout(draw, 300); return; }
   scene.traverse((o) => { o.frustumCulled = o.userData.culled; }); hidden.forEach((o) => { o.visible = false; });
 }
 // Lower the resolution a notch whenever the device can't hold a smooth rate.
-let last = 0, slow = 0, count = 0, ratio = Math.min(devicePixelRatio, 2);
+let last = 0, slow = 0, count = 0, ratio = Math.min(devicePixelRatio, 2), settled = false;
+const setRatio = (v) => { ratio = v; renderer.setPixelRatio(v); resize(); };
 function pace(ms) {
   if (ms > 250) return;                           // tab was in the background
   slow += ms; if (++count < 30) return;
-  if (slow / count > 19 && ratio > 1) { ratio = Math.max(1, ratio * .82); renderer.setPixelRatio(ratio); resize(); }
+  if (slow / count > 19 && ratio > 1) { settled = true; setRatio(Math.max(1, ratio * .82)); }
+  else if (!settled && time > 4 && slow / count < 17.500) { settled = true; if (devicePixelRatio > 2) setRatio(Math.min(devicePixelRatio, 2.600)); }
   slow = count = 0;
 }
 requestAnimationFrame(function loop(now) {
