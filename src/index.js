@@ -1,5 +1,6 @@
 import * as db from './db.js';
 import { findArtists, getTopSongs, normalize, QuotaError, YouTubeError } from './youtube.js';
+import { getPair, love } from './love.js';
 import { isAllowed, tg, webhookSecret } from './telegram.js';
 
 const QUOTA_MSG = 'سالا الحد اليومي ديال البحث فـ YouTube. المغنيين المحفوظين باقيين، وعاود البحث غدا.';
@@ -93,7 +94,7 @@ async function pickArtist(env, found) {
   return best;
 }
 
-async function onMessage(env, msg) {
+async function onMessage(env, origin, msg) {
   const chat_id = msg.chat.id;
   const user = String(msg.from.id);
   const say = (text, extra) => tg(env, 'sendMessage', { chat_id, text, ...extra });
@@ -112,6 +113,13 @@ async function onMessage(env, msg) {
     const artists = await db.listArtists(env.DB, user);
     if (!artists.length) return say('مازال ما حفظتي حتى مغني. صيفط ليا سميتو.');
     return say('المغنيين ديالك:', { reply_markup: { inline_keyboard: artists.slice(0, 50).map((a) => [button(`🎤 ${a.name}`, `s:${a.id}`)]) } });
+  }
+  if (text === '/love') {
+    const { mine, hers } = await getPair(env.DB, user);
+    const link = (k) => `${origin}/love/?k=${k}`;
+    const plain = { link_preview_options: { is_disabled: true } };
+    await say(`❤️ الرابط ديالك نتا (حلو فـ Safari ولا Chrome، وما تعطيه لحتى واحد):\n\n${link(mine)}`, plain);
+    return say(`💌 الرابط ديال نور، صيفطو ليها هي بوحدها:\n\n${link(hers)}`, plain);
   }
   if (text === '/files') return sendFilesPage(env, chat_id, user, 0);
   if (text === '/delete') {
@@ -162,7 +170,7 @@ async function onCallback(env, cb) {
   return edit(songList(source, songs, Number(arg) || 0));
 }
 
-async function onUpdate(env, update) {
+async function onUpdate(env, origin, update) {
   const event = update.message ?? update.callback_query;
   const chat = update.message?.chat ?? update.callback_query?.message?.chat;
   if (!event || chat?.type !== 'private') return;
@@ -172,7 +180,7 @@ async function onUpdate(env, update) {
   }
   try {
     await db.initDb(env.DB);
-    await (update.message ? onMessage(env, event) : onCallback(env, event));
+    await (update.message ? onMessage(env, origin, event) : onCallback(env, event));
   } catch (e) {
     console.error(e);
     await tg(env, 'sendMessage', { chat_id: chat.id, text: errorText(e) });
@@ -189,6 +197,7 @@ async function setup(env, origin) {
   await tg(env, 'setMyCommands', { commands: [
     { command: 'library', description: 'المغنيين المحفوظين' },
     { command: 'files', description: 'الملفات ديالي (بلا أنترنيت)' },
+    { command: 'love', description: 'القلوب بيني وبين نور' },
     { command: 'delete', description: 'حيد ملف (جاوب عليه)' },
   ] });
   await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } });
@@ -198,10 +207,11 @@ async function setup(env, origin) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/love/')) return love(env, req, url);
     if (url.pathname === '/setup') return setup(env, url.origin);
     if (url.pathname === '/webhook' && req.method === 'POST' && env.BOT_TOKEN) {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== await webhookSecret(env)) return new Response(null, { status: 403 });
-      await onUpdate(env, await req.json());
+      await onUpdate(env, url.origin, await req.json());
       return new Response('ok');
     }
     return new Response('Not found', { status: 404 });

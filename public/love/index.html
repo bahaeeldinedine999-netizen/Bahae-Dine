@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#520822">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nour">
+<title>Nour</title>
+<link rel="apple-touch-icon" href="icon.png">
+<script>
+// The secret key travels in the start address: an installed app does not share Safari's storage.
+const KEY = new URLSearchParams(location.search).get('k') ?? '';
+document.write(`<link rel="manifest" href="manifest.json?k=${encodeURIComponent(KEY)}">`);
+</script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:dark;background:#520822 radial-gradient(ellipse 85% 52% at 50% 46%,#a3123c 0,#520822 55%,#1a020b 100%);color:#fff1e8;font:17px/1.55 system-ui,"Geeza Pro","Noto Sans Arabic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+h1{margin:8vh 0 0;font-size:30px;line-height:1.3;font-weight:700;min-height:2.6em;max-width:16em;text-wrap:balance}
+#tap{position:fixed;left:50%;top:50%;width:min(66vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
+#tap:focus-visible{outline:3px solid #ffd9c8}
+#note{margin:0;min-height:3.1em;color:#f3c3b8;max-width:24em}
+#bell{border:1px solid #f3c3b866;border-radius:99px;background:none;color:#fff1e8;font:inherit;font-size:15px;min-height:44px;padding:0 20px;cursor:pointer}
+#card{position:fixed;inset:auto 0 0;background:#fffaf6;color:#40101d;border-radius:28px 28px 0 0;padding:28px 24px max(28px,env(safe-area-inset-bottom));max-width:560px;margin:auto;box-shadow:0 -20px 60px #0006}
+#card h2{margin:0 0 8px;font-size:24px;line-height:1.35}
+#card p{margin:0 0 16px}
+#card ol{margin:0 0 16px;padding:0 22px 0 0}#card li{margin:8px 0}
+#card svg{width:22px;height:22px;vertical-align:-5px}
+#card button{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:#c8062f;color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+#card button+button{background:none;color:#7a3a45;font-weight:400;font-size:16px;margin-top:6px}
+bdi{font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main><h1 id="title" aria-live="polite"></h1><div><p id="note" aria-live="polite"></p><button id="bell" hidden></button></div></main>
+<button id="tap" aria-label="صيفط قلب" hidden></button>
+<section id="card" hidden></section>
+<script src="/nour/three.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const inApp = /Instagram|FBAN|FBAV|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+let state, burst = () => {}, squeeze = () => {}, noteTimer;
+
+async function api(method, path, body) {
+  const res = await fetch('/love/api/' + path, { method, headers: { 'x-key': KEY }, body: body && JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+  return data;
+}
+const note = (t, ms = 6000) => { $('note').textContent = t; clearTimeout(noteTimer); if (ms) noteTimer = setTimeout(idle, ms); };
+const idle = () => {
+  $('title').textContent = `ورك على القلب، يوصل لـ ${state.other}`;
+  $('note').textContent = state.otherOn ? '' : `الإشعارات مازال ما مفعّلينش عند ${state.other}. القلوب كيتسناو حتى يتحل التطبيق.`;
+};
+
+// ---------- agreeing to notifications
+async function subscribe() {
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const key = Uint8Array.from(atob(state.vapid.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const sub = await reg.pushManager.getSubscription() ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  await api('PUT', 'sub', sub.toJSON()); state.on = true; bell();
+}
+function bell() {
+  $('bell').hidden = !$('card').hidden;
+  $('bell').textContent = state.on ? 'وقف الإشعارات' : 'فعّل الإشعارات';
+}
+$('bell').onclick = async () => {
+  if (!state.on) return invite();
+  try {
+    await api('DELETE', 'sub');
+    await (await (await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription())?.unsubscribe();
+    state.on = false; bell(); note('الإشعارات واقفين. تقدر ترجعهم إمتى ما بغيتي.');
+  } catch { note('ما خدماتش، عاود جرب.'); }
+};
+const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg>';
+function invite() {
+  const c = $('card'), who = `<bdi>${state.other}</bdi>`;
+  const what = `<p>ملي يورك ${who} على القلب، كيوصلك إشعار فالتيليفون. وتقدر توقفها إمتى ما بغيتي.</p>`;
+  if (inApp) {
+    c.innerHTML = `<h2>حل هاد الرابط فـ ${ios ? 'Safari' : 'Chrome'}</h2><p>هنا الإشعارات ما كيخدموش. ورك على <b>⋯</b> الفوق، واختار <b>${ios ? 'Open in Safari' : 'Open in Chrome'}</b>.</p><button id="copy">نقل الرابط</button><button id="later">من بعد</button>`;
+  } else if (ios && !installed) {
+    c.innerHTML = `<h2>قلوب ${who} كيتسناوك ❤️</h2>${what}<ol><li>ورك على ${SHARE} <b>Share</b></li><li>اختار <b>Add to Home Screen</b></li><li>حل أيقونة <b>Nour</b> من الشاشة، وورك على <b>قبلت</b></li></ol><button id="later">فهمت</button>`;
+  } else if (!canPush) {
+    c.innerHTML = `<h2>هاد المتصفح ما كيدعمش الإشعارات</h2><p>${ios ? 'خاص الأيفون يكون محدث لـ iOS 16.4 ولا كثر.' : 'جرب تحل الرابط فـ Chrome.'}</p><button id="later">واخا</button>`;
+  } else {
+    c.innerHTML = `<h2>تبغي توصلك قلوب ${who}؟</h2>${what}<button id="yes">قبلت ❤️</button><button id="later">من بعد</button>`;
+  }
+  const close = () => { c.hidden = true; $('tap').hidden = false; bell(); };
+  c.hidden = false; $('tap').hidden = $('bell').hidden = true;
+  $('later').onclick = close;
+  if ($('copy')) $('copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'تنقل ✓'; } catch { $('copy').textContent = 'نقلو من الفوق'; } };
+  if ($('yes')) $('yes').onclick = async () => {
+    // Asked straight from the tap: browsers ignore requests that come later.
+    const ok = await Notification.requestPermission();
+    if (ok !== 'granted') { close(); return note('الإشعارات مسدودين. تقدر تفتحهم من إعدادات التيليفون.', 9000); }
+    try { await subscribe(); close(); burst(50); note('صافي، تربطتو ❤️'); } catch (e) { console.error(e); close(); note('ما خدماتش، عاود جرب.'); }
+  };
+}
+
+// ---------- hearts
+let busy = false;
+$('tap').onclick = async () => {
+  squeeze(); burst(14); navigator.vibrate?.(25);
+  if (busy) return;
+  busy = true; setTimeout(() => { busy = false; }, 1600);
+  try {
+    const { result } = await api('POST', 'heart');
+    note({ sent: `وصل القلب لـ ${state.other} ❤️`, waiting: `القلب كيتسنى ${state.other} ملي يتحل التطبيق`, failed: 'القلب تسجل، ولكن الإشعار ما خرجش.' }[result]);
+  } catch (e) { note(e.status === 429 ? 'بشوية على القلب 🙈' : 'ما كاينش الأنترنيت، عاود جرب.'); }
+};
+let checking = false;
+async function check() {
+  if (checking || document.hidden || !state) return;
+  checking = true;
+  try {
+    const { count, otherOn } = await api('POST', 'new');
+    if (otherOn !== state.otherOn) { state.otherOn = otherOn; idle(); }
+    if (count) {
+      $('title').textContent = `${state.other} كيقول ليك: توحشتك ❤️`; navigator.vibrate?.([90, 60, 160]); burst(90);
+      note(count > 1 ? `${count} ديال القلوب وصلوك` : 'وصلك قلب', 9000);
+    }
+  } catch {}
+  checking = false;
+}
+document.addEventListener('visibilitychange', check);
+navigator.serviceWorker?.addEventListener('message', check);
+
+(async () => {
+  try { state = await api('GET', 'state'); } catch (e) {
+    $('title').textContent = e.status === 401 ? 'هاد الرابط ماشي كامل' : 'ما كاينش الأنترنيت';
+    $('note').textContent = e.status === 401 ? 'عاود حلو من الميساج اللي وصلك.' : 'عاود حل الصفحة من بعد شوية.'; return;
+  }
+  idle(); $('tap').hidden = false; bell();
+  if (state.on && canPush && Notification.permission === 'granted') subscribe().catch(() => {});   // keep the address fresh
+  else { state.on = false; invite(); }
+  await check(); setInterval(check, 4000);
+})();
+
+// ---------- the 3D heart
+try {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lin = (c) => new THREE.Color(c).convertSRGBToLinear(), rnd = (a, b) => a + Math.random() * (b - a);
+  const renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 50);
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256);
+    q.addColorStop(0, '#fff1ea'); q.addColorStop(.5, '#c9667a'); q.addColorStop(1, '#2a0410'); g.fillStyle = q; g.fillRect(0, 0, 512, 256);
+    for (const [x, y, w, h] of [[40, 40, 60, 60], [165, 25, 45, 85], [310, 14, 120, 24]]) for (let i = 6; i >= 0; i--) { g.fillStyle = `rgba(255,255,255,${i ? .18 : 1})`; g.fillRect(x - i * 2, y - i * 2, w + i * 4, h + i * 4); }
+    const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.encoding = THREE.sRGBEncoding;
+    scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(t).texture;
+  }
+  const sun = new THREE.DirectionalLight(lin('#fff0e0'), 1.4); sun.position.set(-2, 4, 4); scene.add(sun);
+  function heartGeo(seg, rings) {
+    const pos = [], idx = [], c = Math.cos;
+    for (const side of [1, -1]) {
+      const base = pos.length / 3;
+      for (let r = 0; r <= rings; r++) { const q = r / rings * Math.PI / 2, k = Math.sin(q);
+        for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pos.push(Math.sin(a) ** 3 * k, ((13 * c(a) - 5 * c(2 * a) - 2 * c(3 * a) - c(4 * a)) / 16 - .05) * k + .1, side * .55 * c(q)); } }
+      for (let r = 0; r < rings; r++) for (let i = 0; i < seg; i++) { const a = base + r * (seg + 1) + i, b = a + seg + 1; side > 0 ? idx.push(a, a + 1, b, b, a + 1, b + 1) : idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const n = g.attributes.normal, v = new THREE.Vector3();
+    for (let i = 0; i < n.count; i++) { const x = Math.abs(pos[i * 3]); if (x < .34 && pos[i * 3 + 1] < .62) { const t = x / .34; v.fromBufferAttribute(n, i); v.x *= t * t * (3 - 2 * t); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
+    return g;
+  }
+  const big = new THREE.Mesh(heartGeo(72, 24), new THREE.MeshPhysicalMaterial({ color: lin('#d00634'), roughness: .2, clearcoat: 1, clearcoatRoughness: .06 })); scene.add(big);
+  const N = 140, small = new THREE.InstancedMesh(heartGeo(16, 5), new THREE.MeshStandardMaterial({ roughness: .22, metalness: .3 }), N); small.frustumCulled = false; scene.add(small);
+  const P = Array.from({ length: N }, (_, i) => { small.setColorAt(i, lin(['#d00634', '#eeb09a', '#ffe9dd', '#ff4f78'][i % 4])); return { life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 0, r: rnd(0, 6), w: rnd(-3, 3) }; });
+  let next = 0, time = 0, last = 0, hit = -9;
+  burst = (n) => { if (still) return; for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(1.5, n > 40 ? 6 : 3.6); Object.assign(P[next++ % N], { life: 1, x: 0, y: 0, z: .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1, vz: rnd(-1, 2.4), s: rnd(.05, .15) }); } };
+  squeeze = () => { hit = time; };
+  const d = new THREE.Object3D();
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.position.z = Math.max(5.2, 3.3 / camera.aspect) / 2 / Math.tan(Math.PI / 12); camera.updateProjectionMatrix(); if (still) draw(0); }
+  function draw(dt) {
+    const h = time - hit, press = h < 1.2 ? Math.exp(-h * 5) * Math.cos(h * 16) * .16 : 0, b = time * .95 % 1;
+    const beat = still ? 0 : (Math.exp(-(((b - .12) / .06) ** 2)) + .6 * Math.exp(-(((b - .34) / .07) ** 2))) * .045;
+    big.scale.setScalar(.86 * (1 + beat - press)); big.rotation.set(Math.sin(time * .7) * .08, Math.sin(time * .9) * .28, 0); big.position.y = Math.sin(time * 1.1) * .04;
+    P.forEach((p, i) => {
+      if (p.life > 0) { const k = Math.exp(-1.1 * dt); p.vx *= k; p.vz *= k; p.vy = (p.vy - 1.6 * dt) * k; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.life -= dt * .32; }
+      d.position.set(p.x, p.y, p.z); d.rotation.set(Math.sin(time + p.r) * .4, time * p.w + p.r, Math.sin(time * 1.3 + p.r) * .3); d.scale.setScalar(p.life > 0 ? p.s * Math.min(1, p.life * 4) : 1e-5); d.updateMatrix(); small.setMatrixAt(i, d.matrix);
+    });
+    small.instanceMatrix.needsUpdate = true; renderer.render(scene, camera);
+  }
+  addEventListener('resize', resize); resize(); draw(0);
+  if (!still) requestAnimationFrame(function loop(now) { const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; time += dt; draw(dt); requestAnimationFrame(loop); });
+} catch (e) { console.error(e); $('tap').textContent = '❤️'; $('tap').style.fontSize = '150px'; }
+}
+</script>
+</body>
+</html>

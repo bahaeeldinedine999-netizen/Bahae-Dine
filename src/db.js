@@ -5,6 +5,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS library (user_id TEXT, source_id TEXT, added INTEGER, PRIMARY KEY (user_id, source_id))`,
   // Audio files the user sent to the bot. Telegram stores the file; we keep its id.
   `CREATE TABLE IF NOT EXISTS files (user_id TEXT, unique_id TEXT, file_id TEXT NOT NULL, label TEXT NOT NULL, added INTEGER, PRIMARY KEY (user_id, unique_id))`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS lovers (token TEXT PRIMARY KEY, owner TEXT, role TEXT, name TEXT, sub TEXT, UNIQUE (owner, role))`,
+  `CREATE TABLE IF NOT EXISTS hearts (id INTEGER PRIMARY KEY, owner TEXT, role TEXT, at INTEGER, seen INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS hearts_by_sender ON hearts (owner, role, at)`,
 ];
 
 let ready;
