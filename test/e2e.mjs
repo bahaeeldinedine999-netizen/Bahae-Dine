@@ -42,6 +42,8 @@ let log = ''; wr.stdout.on('data', (d) => log += d); wr.stderr.on('data', (d) =>
 try {
   for (let i = 0; ; i++) { try { await fetch(BASE + '/'); break; } catch { if (i > 120) throw new Error('worker did not start'); await new Promise((r) => setTimeout(r, 500)); } }
 
+  assert.match(await (await fetch(BASE + '/nour')).text(), /id="press"/);
+  assert.equal((await fetch(BASE + '/nour/three.min.js')).status, 200);
   assert.equal((await fetch(BASE + '/setup')).status, 200);
   const secret = calls.find((c) => c[0] === 'setWebhook')[1].secret_token;
   const hook = (u, s = secret) => fetch(BASE + '/webhook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': s }, body: JSON.stringify(u) });

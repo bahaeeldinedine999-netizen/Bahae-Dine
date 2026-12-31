@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ary-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>I love you Nour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&family=Outfit:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:light;background:#dba79f;color:#40101d;font:500 17px/1.3 Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bg{position:fixed;inset:0}
+#day{background:radial-gradient(ellipse 75% 48% at 50% 40%,#fff7f2 0,#f5d8ce 50%,#dba79f 100%)}
+#night{opacity:0;background:radial-gradient(ellipse 80% 50% at 50% 46%,#9d1139 0,#520822 48%,#160109 100%)}
+#flash{background:#fff;opacity:0;pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#say{position:fixed;left:0;top:0;margin:0;padding:12px 24px 16px;background:#fffdfb;border-radius:22px;font:italic 800 clamp(22px,5.8vw,31px)/1.25 "Playfair Display",Georgia,serif;white-space:nowrap;box-shadow:0 16px 40px #8a3a4030;transform-origin:50% 118%;will-change:transform;pointer-events:none}
+#say::after{content:"";position:absolute;left:50%;bottom:-13px;width:26px;height:16px;margin-left:-13px;background:#fffdfb;clip-path:path("M0 0C8 1 10 15 13 16C16 15 18 1 26 0Z")}
+#say small{display:block;font:500 15px/1.4 Outfit,system-ui,sans-serif;color:#a8505a}
+#say i{font-style:normal;opacity:0}
+#say i.on{opacity:1}
+#press{position:fixed;left:0;top:0;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;touch-action:manipulation}
+#press:focus-visible{outline:4px solid #3b0716;outline-offset:4px}
+#again{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border:0;border-radius:50%;background:#ffffff26;color:#fff;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s}
+#again svg{width:24px;height:24px;display:block;margin:auto}
+#again:focus-visible{outline:3px solid #fff}
+.done #again{opacity:1;visibility:visible}
+.done #press,.done #say{visibility:hidden}
+#msg{position:fixed;inset:0;margin:0;display:grid;place-content:center;text-align:center;padding:24px;color:#fff;font:italic 800 clamp(40px,12vw,84px)/1.15 "Playfair Display",Georgia,serif;opacity:0;pointer-events:none}
+.flat #say{top:32%;left:50%;transform:translate(-50%,-50%)!important}
+.flat #press{top:56%;left:50%;width:130px;height:130px;margin:-65px;background:#d4002f;box-shadow:0 10px 0 #8a0a30}
+.flat.done #msg{opacity:1}.flat.done #night{opacity:1}
+</style>
+</head>
+<body>
+<div class="bg" id="day"></div><div class="bg" id="night"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<p id="say" aria-label="Bahae: warek a bentyy hna"><small>Bahae</small><span id="line">warek a bentyy hna</span></p>
+<button id="press" aria-label="warek a bentyy hna"></button>
+<p id="msg" aria-live="polite"></p>
+<button id="again" aria-label="3awed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg></button>
+<div class="bg" id="flash"></div>
+<script src="three.min.js"></script>
+<script>
+{
+// Letter outlines (Playfair Display ExtraBold Italic, SIL Open Font License): width, then [x offset, path] per glyph.
+const WORDS = [{"w":4163,"g":[[0,"M 371 795 L 138 0 L -21 0 L 177 667 Q 187 701 175 717 Q 163 733 114 733 L 114 733 L 121 754 Q 197 755 257 766 Q 316 776 371 795 L 371 795 Z M 426 147 L 413 81 Q 408 56 412 48 Q 416 39 426 39 L 426 39 Q 438 39 453 52 Q 467 65 484 110 L 484 110 L 503 162 L 522 162 L 497 89 Q 482 47 458 25 Q 433 3 404 -5 Q 374 -14 345 -14 L 345 -14 Q 290 -14 269 18 Q 247 49 259 108 L 259 108 L 277 182 Q 290 235 273 258 Q 256 280 200 286 L 200 286 L 200 290 Q 246 293 291 290 Q 335 286 370 272 Q 404 257 421 227 Q 437 197 426 147 L 426 147 Z M 446 513 L 446 513 Q 432 513 422 509 Q 411 505 401 497 L 401 497 Q 384 483 374 457 Q 363 431 353 402 Q 342 372 326 346 Q 310 320 283 303 Q 256 286 212 287 L 212 287 L 202 286 L 204 297 Q 247 300 272 318 Q 297 335 312 361 Q 327 386 337 414 Q 346 442 357 468 Q 367 493 386 509 L 386 509 Q 402 522 420 527 Q 437 532 450 532 L 450 532 Q 503 532 529 502 Q 554 471 553 429 L 553 429 Q 553 401 541 380 Q 529 358 508 347 Q 487 335 461 335 L 461 335 Q 425 335 407 355 Q 388 374 388 399 L 388 399 Q 389 435 413 462 Q 436 488 466 502 L 466 502 Q 463 507 457 510 Q 451 513 446 513 Z"],[565,"M 270 392 L 168 0 L 9 0 L 131 433 Q 136 448 137 458 Q 138 468 135 474 Q 131 479 121 479 L 121 479 Q 104 479 91 464 Q 77 449 61 408 L 61 408 L 40 352 L 21 352 L 49 429 Q 68 484 101 508 Q 134 532 182 532 L 182 532 Q 219 532 241 520 Q 262 507 270 486 Q 278 465 277 441 Q 276 416 270 392 L 270 392 Z M 173 16 L 196 156 Q 236 272 270 345 Q 304 418 337 460 Q 369 501 404 517 Q 438 532 477 532 L 477 532 Q 526 532 548 512 Q 570 491 571 457 Q 572 422 558 381 L 558 381 L 459 85 Q 450 57 456 48 Q 462 39 472 39 L 472 39 Q 483 39 498 52 Q 513 64 530 110 L 530 110 L 549 162 L 568 162 L 543 89 Q 529 47 507 25 Q 484 3 458 -5 Q 431 -14 405 -14 L 405 -14 Q 375 -14 354 -5 Q 332 4 320 21 L 320 21 Q 306 41 306 72 Q 305 103 321 152 L 321 152 L 409 416 Q 415 433 417 447 Q 419 460 416 468 Q 413 476 403 476 L 403 476 Q 385 476 362 450 Q 339 424 314 379 Q 289 334 263 275 Q 237 216 214 150 Q 190 83 173 16 L 173 16 Z"],[1176,"M 269 392 L 168 0 L 9 0 L 131 433 Q 135 448 136 458 Q 136 468 133 474 Q 129 479 119 479 L 119 479 Q 104 479 90 463 Q 76 447 61 408 L 61 408 L 40 352 L 21 352 L 49 429 Q 63 468 85 491 Q 106 513 133 523 Q 160 532 188 532 L 188 532 Q 224 532 243 520 Q 262 507 270 487 Q 278 466 277 441 Q 275 416 269 392 L 269 392 Z M 275 0 L 396 416 Q 401 431 404 443 Q 406 455 404 462 Q 401 468 391 468 L 391 468 Q 370 468 347 443 Q 323 417 298 371 Q 272 325 247 261 Q 222 196 198 118 L 198 118 L 194 156 Q 235 293 275 376 Q 314 458 362 495 Q 410 532 473 532 L 473 532 Q 505 532 524 521 Q 542 509 550 489 Q 557 469 555 442 Q 553 414 544 381 L 544 381 L 435 0 L 275 0 Z M 581 152 L 668 416 Q 677 441 677 455 Q 676 468 665 468 L 665 468 Q 649 468 628 449 Q 606 429 580 387 Q 554 345 526 278 Q 498 210 468 113 L 468 113 L 464 142 Q 498 260 531 336 Q 563 411 597 454 Q 631 497 668 515 Q 705 532 745 532 L 745 532 Q 789 532 810 513 Q 830 493 831 459 Q 832 425 817 381 L 817 381 L 719 85 Q 709 56 716 48 Q 722 39 732 39 L 732 39 Q 743 39 758 52 Q 772 64 789 110 L 789 110 L 809 162 L 828 162 L 803 89 Q 789 47 766 25 Q 743 3 717 -5 Q 690 -14 664 -14 L 664 -14 Q 633 -14 611 -4 Q 589 6 577 25 L 577 25 Q 565 46 566 78 Q 566 109 581 152 L 581 152 Z"],[2047,"M 340 512 L 340 512 Q 320 512 296 484 Q 271 456 247 409 Q 223 362 203 304 Q 183 246 171 185 Q 159 124 159 68 L 159 68 Q 159 34 166 20 Q 172 6 186 6 L 186 6 Q 205 6 229 33 Q 253 59 277 105 Q 300 150 320 208 Q 340 265 353 327 Q 365 389 365 448 L 365 448 Q 365 488 358 500 Q 351 512 340 512 Z M 9 153 L 9 153 Q 9 200 22 252 Q 35 304 61 354 Q 87 403 128 444 Q 168 484 222 508 Q 276 532 345 532 L 345 532 Q 427 532 471 489 Q 515 446 515 365 L 515 365 Q 515 318 502 266 Q 489 214 463 165 Q 437 115 397 75 Q 356 34 302 10 Q 248 -14 179 -14 L 179 -14 Q 97 -14 53 29 Q 9 72 9 153 Z"],[2590,"M 419 508 L 392 352 Q 354 239 320 167 Q 286 95 254 56 Q 221 17 187 2 Q 153 -14 113 -14 L 113 -14 Q 73 -14 50 4 Q 26 21 23 55 Q 19 88 35 137 L 35 137 L 132 433 Q 142 462 135 471 Q 128 479 119 479 L 119 479 Q 108 479 93 467 Q 78 454 61 408 L 61 408 L 42 356 L 23 356 L 48 429 Q 63 471 86 493 Q 108 515 135 524 Q 161 532 186 532 L 186 532 Q 231 532 256 513 Q 280 494 284 458 Q 288 421 270 366 L 270 366 L 182 102 Q 162 42 188 42 L 188 42 Q 206 42 229 68 Q 252 94 278 140 Q 303 185 329 245 Q 354 305 378 372 Q 401 439 419 508 L 419 508 Z M 584 532 L 458 85 Q 451 61 453 50 Q 454 39 468 39 L 468 39 Q 484 39 499 55 Q 513 70 528 110 L 528 110 L 549 166 L 568 166 L 540 89 Q 527 51 505 28 Q 483 5 457 -4 Q 430 -14 402 -14 L 402 -14 Q 370 -14 350 -4 Q 330 6 320 23 L 320 23 Q 309 42 310 69 Q 311 95 319 126 L 319 126 L 421 518 Q 467 519 508 522 Q 549 525 584 532 L 584 532 Z"],[3197,"M 419 508 L 392 352 Q 354 239 320 167 Q 286 95 254 56 Q 221 17 187 2 Q 153 -14 113 -14 L 113 -14 Q 73 -14 50 4 Q 26 21 23 55 Q 19 88 35 137 L 35 137 L 132 433 Q 142 462 135 471 Q 128 479 119 479 L 119 479 Q 108 479 93 467 Q 78 454 61 408 L 61 408 L 42 356 L 23 356 L 48 429 Q 63 471 86 493 Q 108 515 135 524 Q 161 532 186 532 L 186 532 Q 231 532 256 513 Q 280 494 284 458 Q 288 421 270 366 L 270 366 L 182 102 Q 162 42 188 42 L 188 42 Q 206 42 229 68 Q 252 94 278 140 Q 303 185 329 245 Q 354 305 378 372 Q 401 439 419 508 L 419 508 Z M 584 532 L 458 85 Q 451 61 453 50 Q 454 39 468 39 L 468 39 Q 484 39 499 55 Q 513 70 528 110 L 528 110 L 549 166 L 568 166 L 540 89 Q 527 51 505 28 Q 483 5 457 -4 Q 430 -14 402 -14 L 402 -14 Q 370 -14 350 -4 Q 330 6 320 23 L 320 23 Q 309 42 310 69 Q 311 95 319 126 L 319 126 L 421 518 Q 467 519 508 522 Q 549 525 584 532 L 584 532 Z"],[3804,"M 54 518 L 411 518 L 408 498 L 49 498 L 54 518 Z M 352 680 L 179 85 Q 172 62 179 51 Q 186 39 201 39 L 201 39 Q 221 39 242 61 Q 262 82 276 120 L 276 120 L 292 162 L 311 162 L 292 105 Q 272 47 233 17 Q 193 -14 137 -14 L 137 -14 Q 89 -14 63 9 Q 37 31 32 69 Q 27 106 40 152 L 40 152 L 188 666 Q 237 667 276 670 Q 315 673 352 680 L 352 680 Z"]]},{"w":2367,"g":[[0,"M 312 533 L 312 533 Q 392 533 439 506 Q 485 478 485 432 L 485 432 Q 485 396 463 367 Q 441 337 405 314 Q 369 291 328 275 Q 286 259 246 250 L 246 250 Q 303 249 349 237 Q 394 224 420 197 Q 446 169 446 124 L 446 124 Q 446 74 411 32 Q 376 -11 319 -44 Q 261 -78 191 -101 Q 120 -125 48 -137 Q -25 -150 -89 -151 L -89 -151 L -84 -133 Q -25 -129 39 -110 Q 102 -91 158 -56 Q 213 -22 247 28 Q 281 77 281 143 L 281 143 Q 281 183 268 208 Q 254 232 228 234 L 228 234 Q 212 227 198 222 Q 183 217 170 217 L 170 217 Q 162 217 156 220 Q 150 223 153 232 L 153 232 Q 156 246 175 249 Q 194 252 220 250 L 220 250 Q 253 264 279 287 Q 305 309 321 339 Q 336 368 336 405 L 336 405 Q 336 447 311 471 Q 286 495 239 495 L 239 495 Q 212 495 186 485 Q 160 475 139 459 Q 118 442 106 422 Q 93 401 93 380 L 93 380 Q 93 356 107 344 Q 120 332 151 332 L 151 332 Q 185 332 213 347 L 213 347 L 224 332 Q 203 321 183 316 Q 162 311 144 311 L 144 311 Q 128 311 111 317 Q 93 322 81 337 Q 69 351 69 379 L 69 379 Q 69 416 102 451 Q 134 486 189 510 Q 244 533 312 533 Z"],[528,"M 366 795 L 156 85 Q 148 60 155 50 Q 161 39 172 39 L 172 39 Q 180 39 196 51 Q 211 63 228 110 L 228 110 L 247 162 L 266 162 L 241 89 Q 226 47 203 25 Q 180 3 154 -5 Q 128 -14 103 -14 L 103 -14 Q 71 -14 49 -2 Q 27 9 16 30 Q 5 51 5 82 Q 5 112 17 152 L 17 152 L 172 667 Q 182 701 170 717 Q 158 733 109 733 L 109 733 L 116 754 Q 193 755 252 766 Q 311 776 366 795 L 366 795 Z"],[836,"M 145 202 L 146 213 Q 183 229 217 250 Q 251 270 277 294 L 277 294 Q 316 331 341 380 Q 366 428 366 484 L 366 484 Q 366 501 362 507 Q 358 513 350 513 L 350 513 Q 329 513 304 491 Q 279 468 255 431 Q 231 393 212 346 Q 192 298 180 248 Q 168 197 168 149 L 168 149 Q 168 92 191 72 Q 213 52 249 52 L 249 52 Q 272 52 312 69 Q 352 85 391 128 L 391 128 L 407 120 Q 386 87 351 56 Q 316 25 269 6 Q 222 -14 165 -14 L 165 -14 Q 119 -14 82 2 Q 44 18 22 50 Q 0 81 0 127 L 0 127 Q 0 183 18 240 Q 36 297 69 350 Q 102 402 149 443 Q 195 484 251 508 Q 307 532 372 532 L 372 532 Q 420 532 453 512 Q 486 491 486 448 L 486 448 Q 486 410 465 377 Q 444 343 409 315 Q 373 287 329 265 Q 284 243 237 227 Q 190 211 145 202 L 145 202 Z"],[1319,"M 145 202 L 146 213 Q 183 229 217 250 Q 251 270 277 294 L 277 294 Q 316 331 341 380 Q 366 428 366 484 L 366 484 Q 366 501 362 507 Q 358 513 350 513 L 350 513 Q 329 513 304 491 Q 279 468 255 431 Q 231 393 212 346 Q 192 298 180 248 Q 168 197 168 149 L 168 149 Q 168 92 191 72 Q 213 52 249 52 L 249 52 Q 272 52 312 69 Q 352 85 391 128 L 391 128 L 407 120 Q 386 87 351 56 Q 316 25 269 6 Q 222 -14 165 -14 L 165 -14 Q 119 -14 82 2 Q 44 18 22 50 Q 0 81 0 127 L 0 127 Q 0 183 18 240 Q 36 297 69 350 Q 102 402 149 443 Q 195 484 251 508 Q 307 532 372 532 L 372 532 Q 420 532 453 512 Q 486 491 486 448 L 486 448 Q 486 410 465 377 Q 444 343 409 315 Q 373 287 329 265 Q 284 243 237 227 Q 190 211 145 202 L 145 202 Z"],[1802,"M 371 795 L 138 0 L -21 0 L 177 667 Q 187 701 175 717 Q 163 733 114 733 L 114 733 L 121 754 Q 197 755 257 766 Q 316 776 371 795 L 371 795 Z M 426 147 L 413 81 Q 408 56 412 48 Q 416 39 426 39 L 426 39 Q 438 39 453 52 Q 467 65 484 110 L 484 110 L 503 162 L 522 162 L 497 89 Q 482 47 458 25 Q 433 3 404 -5 Q 374 -14 345 -14 L 345 -14 Q 290 -14 269 18 Q 247 49 259 108 L 259 108 L 277 182 Q 290 235 273 258 Q 256 280 200 286 L 200 286 L 200 290 Q 246 293 291 290 Q 335 286 370 272 Q 404 257 421 227 Q 437 197 426 147 L 426 147 Z M 446 513 L 446 513 Q 432 513 422 509 Q 411 505 401 497 L 401 497 Q 384 483 374 457 Q 363 431 353 402 Q 342 372 326 346 Q 310 320 283 303 Q 256 286 212 287 L 212 287 L 202 286 L 204 297 Q 247 300 272 318 Q 297 335 312 361 Q 327 386 337 414 Q 346 442 357 468 Q 367 493 386 509 L 386 509 Q 402 522 420 527 Q 437 532 450 532 L 450 532 Q 503 532 529 502 Q 554 471 553 429 L 553 429 Q 553 401 541 380 Q 529 358 508 347 Q 487 335 461 335 L 461 335 Q 425 335 407 355 Q 388 374 388 399 L 388 399 Q 389 435 413 462 Q 436 488 466 502 L 466 502 Q 463 507 457 510 Q 451 513 446 513 Z"]]},{"w":4012,"g":[[0,"M 190 47 L 190 47 Q 202 47 217 60 Q 232 72 248 98 Q 264 124 281 165 Q 298 206 314 264 L 314 264 L 289 156 Q 269 92 242 55 Q 215 17 183 2 Q 150 -14 114 -14 L 114 -14 Q 54 -14 25 19 Q -4 52 -4 110 L -4 110 Q -4 166 15 226 Q 34 285 67 340 Q 99 394 140 438 Q 180 481 225 507 Q 269 532 312 532 L 312 532 Q 345 532 363 509 Q 380 486 374 433 L 374 433 L 363 427 Q 368 458 362 474 Q 355 489 339 489 L 339 489 Q 320 489 297 467 Q 274 444 251 406 Q 227 367 208 318 Q 188 268 176 213 Q 164 158 164 105 L 164 105 Q 164 74 170 61 Q 176 47 190 47 Z M 282 152 L 388 517 Q 437 518 476 522 Q 514 525 551 532 L 551 532 L 418 85 Q 414 71 414 61 Q 413 50 418 45 Q 422 39 431 39 L 431 39 Q 442 39 457 52 Q 472 65 489 110 L 489 110 L 508 162 L 527 162 L 502 89 Q 488 48 465 26 Q 442 3 416 -5 Q 390 -14 364 -14 L 364 -14 Q 308 -14 284 19 L 284 19 Q 269 41 269 74 Q 269 107 282 152 L 282 152 Z"],[826,"M 371 795 L 138 0 L -21 0 L 177 667 Q 187 701 175 717 Q 163 733 114 733 L 114 733 L 121 754 Q 197 755 257 766 Q 316 776 371 795 L 371 795 Z M 426 147 L 413 81 Q 408 56 412 48 Q 416 39 426 39 L 426 39 Q 438 39 453 52 Q 467 65 484 110 L 484 110 L 503 162 L 522 162 L 497 89 Q 482 47 458 25 Q 433 3 404 -5 Q 374 -14 345 -14 L 345 -14 Q 290 -14 269 18 Q 247 49 259 108 L 259 108 L 277 182 Q 290 235 273 258 Q 256 280 200 286 L 200 286 L 200 290 Q 246 293 291 290 Q 335 286 370 272 Q 404 257 421 227 Q 437 197 426 147 L 426 147 Z M 446 513 L 446 513 Q 432 513 422 509 Q 411 505 401 497 L 401 497 Q 384 483 374 457 Q 363 431 353 402 Q 342 372 326 346 Q 310 320 283 303 Q 256 286 212 287 L 212 287 L 202 286 L 204 297 Q 247 300 272 318 Q 297 335 312 361 Q 327 386 337 414 Q 346 442 357 468 Q 367 493 386 509 L 386 509 Q 402 522 420 527 Q 437 532 450 532 L 450 532 Q 503 532 529 502 Q 554 471 553 429 L 553 429 Q 553 401 541 380 Q 529 358 508 347 Q 487 335 461 335 L 461 335 Q 425 335 407 355 Q 388 374 388 399 L 388 399 Q 389 435 413 462 Q 436 488 466 502 L 466 502 Q 463 507 457 510 Q 451 513 446 513 Z"],[1391,"M 340 472 L 340 472 Q 322 472 302 451 Q 281 429 261 391 Q 241 352 223 304 Q 205 256 192 202 L 192 202 L 211 302 Q 241 383 270 434 Q 299 485 332 509 Q 365 532 404 532 L 404 532 Q 470 532 503 491 Q 535 450 535 373 L 535 373 Q 535 327 521 274 Q 507 221 481 170 Q 454 119 416 78 Q 378 36 329 11 Q 279 -14 218 -14 L 218 -14 Q 189 -14 167 -4 Q 144 6 132 22 L 132 22 L 139 36 Q 148 26 159 22 Q 169 17 182 17 L 182 17 Q 210 17 238 42 Q 265 67 289 109 Q 312 151 331 203 Q 349 254 359 308 Q 369 361 369 409 L 369 409 Q 369 446 362 459 Q 354 472 340 472 Z M 369 795 L 142 18 Q 106 23 65 12 Q 24 0 -13 -16 L -13 -16 L -28 -9 Q -21 5 -15 20 Q -10 34 -6 50 L -6 50 L 176 667 Q 185 701 174 717 Q 162 733 113 733 L 113 733 L 119 754 Q 196 755 255 766 Q 314 776 369 795 L 369 795 Z"],[1952,"M 173 680 L 173 680 Q 174 728 207 753 Q 239 778 285 778 L 285 778 Q 326 778 347 761 Q 367 743 366 710 L 366 710 Q 365 668 333 641 Q 300 614 253 614 L 253 614 Q 214 614 193 632 Q 172 649 173 680 Z M 38 152 L 133 433 Q 149 479 123 479 L 123 479 Q 107 479 93 463 Q 79 447 63 408 L 63 408 L 42 352 L 23 352 L 51 429 Q 65 468 87 491 Q 108 513 136 523 Q 164 532 195 532 L 195 532 Q 232 532 253 519 Q 274 506 283 486 Q 292 465 291 441 Q 290 416 282 392 L 282 392 L 177 85 Q 169 59 174 49 Q 178 39 190 39 L 190 39 Q 201 39 216 52 Q 231 65 248 110 L 248 110 L 267 162 L 286 162 L 261 89 Q 246 48 224 26 Q 202 3 175 -5 Q 148 -14 122 -14 L 122 -14 Q 78 -14 53 5 Q 28 24 24 61 Q 20 98 38 152 L 38 152 Z"],[2281,"M 638 795 L 442 85 Q 433 60 438 50 Q 443 39 455 39 L 455 39 Q 466 39 481 52 Q 495 65 512 110 L 512 110 L 531 162 L 550 162 L 526 89 Q 512 47 489 25 Q 466 3 440 -5 Q 414 -14 388 -14 L 388 -14 Q 325 -14 303 28 L 303 28 Q 292 48 293 79 Q 293 110 305 152 L 305 152 L 442 667 Q 452 701 440 717 Q 428 733 379 733 L 379 733 L 386 754 Q 462 755 523 766 Q 583 776 638 795 L 638 795 Z M 197 42 L 197 42 Q 212 42 232 62 Q 252 81 276 122 Q 299 163 322 226 Q 345 289 365 376 L 365 376 L 350 268 Q 319 174 289 111 Q 258 48 220 17 Q 181 -14 126 -14 L 126 -14 Q 92 -14 64 1 Q 36 16 19 48 Q 2 79 2 129 L 2 129 Q 2 174 16 228 Q 30 282 58 335 Q 86 388 127 433 Q 168 478 221 505 Q 273 532 337 532 L 337 532 Q 373 532 387 519 Q 401 505 404 482 L 404 482 L 396 462 Q 392 485 384 497 Q 376 509 356 509 L 356 509 Q 334 509 309 487 Q 283 464 259 425 Q 234 385 214 334 Q 193 282 181 224 Q 169 165 169 105 L 169 105 Q 169 74 175 58 Q 181 42 197 42 Z"],[2872,"M 190 47 L 190 47 Q 202 47 217 60 Q 232 72 248 98 Q 264 124 281 165 Q 298 206 314 264 L 314 264 L 289 156 Q 269 92 242 55 Q 215 17 183 2 Q 150 -14 114 -14 L 114 -14 Q 54 -14 25 19 Q -4 52 -4 110 L -4 110 Q -4 166 15 226 Q 34 285 67 340 Q 99 394 140 438 Q 180 481 225 507 Q 269 532 312 532 L 312 532 Q 345 532 363 509 Q 380 486 374 433 L 374 433 L 363 427 Q 368 458 362 474 Q 355 489 339 489 L 339 489 Q 320 489 297 467 Q 274 444 251 406 Q 227 367 208 318 Q 188 268 176 213 Q 164 158 164 105 L 164 105 Q 164 74 170 61 Q 176 47 190 47 Z M 282 152 L 388 517 Q 437 518 476 522 Q 514 525 551 532 L 551 532 L 418 85 Q 414 71 414 61 Q 413 50 418 45 Q 422 39 431 39 L 431 39 Q 442 39 457 52 Q 472 65 489 110 L 489 110 L 508 162 L 527 162 L 502 89 Q 488 48 465 26 Q 442 3 416 -5 Q 390 -14 364 -14 L 364 -14 Q 308 -14 284 19 L 284 19 Q 269 41 269 74 Q 269 107 282 152 L 282 152 Z"],[3442,"M 190 47 L 190 47 Q 202 47 217 60 Q 232 72 248 98 Q 264 124 281 165 Q 298 206 314 264 L 314 264 L 289 156 Q 269 92 242 55 Q 215 17 183 2 Q 150 -14 114 -14 L 114 -14 Q 54 -14 25 19 Q -4 52 -4 110 L -4 110 Q -4 166 15 226 Q 34 285 67 340 Q 99 394 140 438 Q 180 481 225 507 Q 269 532 312 532 L 312 532 Q 345 532 363 509 Q 380 486 374 433 L 374 433 L 363 427 Q 368 458 362 474 Q 355 489 339 489 L 339 489 Q 320 489 297 467 Q 274 444 251 406 Q 227 367 208 318 Q 188 268 176 213 Q 164 158 164 105 L 164 105 Q 164 74 170 61 Q 176 47 190 47 Z M 282 152 L 388 517 Q 437 518 476 522 Q 514 525 551 532 L 551 532 L 418 85 Q 414 71 414 61 Q 413 50 418 45 Q 422 39 431 39 L 431 39 Q 442 39 457 52 Q 472 65 489 110 L 489 110 L 508 162 L 527 162 L 502 89 Q 488 48 465 26 Q 442 3 416 -5 Q 390 -14 364 -14 L 364 -14 Q 308 -14 284 19 L 284 19 Q 269 41 269 74 Q 269 107 282 152 L 282 152 Z"]]},{"w":2477,"g":[[0,"M 556 -5 L 534 -5 L 273 517 Q 273 517 274 530 Q 275 543 276 560 Q 276 576 277 589 Q 278 602 278 602 L 278 602 Q 286 639 284 657 Q 281 674 264 681 Q 246 687 207 688 L 207 688 L 212 708 Q 228 707 252 706 Q 275 705 301 705 L 301 705 Q 348 705 382 708 L 382 708 L 600 247 Q 600 247 597 229 Q 594 210 589 182 Q 583 154 578 121 Q 573 88 568 60 Q 562 31 559 13 Q 556 -5 556 -5 L 556 -5 Z M 842 736 L 842 736 Q 816 736 795 721 Q 773 705 757 682 L 757 682 Q 711 614 663 443 Q 615 272 556 -5 L 556 -5 L 542 23 Q 557 90 574 168 Q 591 245 611 323 Q 630 401 651 472 Q 671 543 694 600 Q 716 656 739 690 L 739 690 Q 758 717 784 736 Q 810 754 847 754 L 847 754 Q 897 754 925 726 Q 953 698 953 658 L 953 658 Q 953 615 924 588 Q 895 560 851 560 L 851 560 Q 815 560 794 578 Q 773 596 773 627 L 773 627 Q 773 666 799 694 Q 824 722 862 730 L 862 730 Q 859 733 854 735 Q 848 736 842 736 Z M 29 -56 L 29 -56 Q 57 -56 78 -41 Q 98 -26 114 -1 L 114 -1 Q 143 45 173 143 Q 202 241 233 380 Q 263 519 294 685 L 294 685 L 311 664 Q 295 582 278 498 Q 260 413 242 333 Q 224 252 205 183 Q 186 114 167 64 Q 148 13 130 -11 L 130 -11 Q 112 -35 88 -54 Q 63 -74 23 -74 L 23 -74 Q -26 -74 -54 -46 Q -82 -18 -82 22 L -82 22 Q -82 65 -53 93 Q -24 120 19 120 L 19 120 Q 56 120 77 102 Q 98 84 98 53 L 98 53 Q 98 14 72 -13 Q 46 -41 8 -50 L 8 -50 Q 12 -53 17 -54 Q 22 -56 29 -56 Z"],[843,"M 340 512 L 340 512 Q 320 512 296 484 Q 271 456 247 409 Q 223 362 203 304 Q 183 246 171 185 Q 159 124 159 68 L 159 68 Q 159 34 166 20 Q 172 6 186 6 L 186 6 Q 205 6 229 33 Q 253 59 277 105 Q 300 150 320 208 Q 340 265 353 327 Q 365 389 365 448 L 365 448 Q 365 488 358 500 Q 351 512 340 512 Z M 9 153 L 9 153 Q 9 200 22 252 Q 35 304 61 354 Q 87 403 128 444 Q 168 484 222 508 Q 276 532 345 532 L 345 532 Q 427 532 471 489 Q 515 446 515 365 L 515 365 Q 515 318 502 266 Q 489 214 463 165 Q 437 115 397 75 Q 356 34 302 10 Q 248 -14 179 -14 L 179 -14 Q 97 -14 53 29 Q 9 72 9 153 Z"],[1386,"M 419 508 L 392 352 Q 354 239 320 167 Q 286 95 254 56 Q 221 17 187 2 Q 153 -14 113 -14 L 113 -14 Q 73 -14 50 4 Q 26 21 23 55 Q 19 88 35 137 L 35 137 L 132 433 Q 142 462 135 471 Q 128 479 119 479 L 119 479 Q 108 479 93 467 Q 78 454 61 408 L 61 408 L 42 356 L 23 356 L 48 429 Q 63 471 86 493 Q 108 515 135 524 Q 161 532 186 532 L 186 532 Q 231 532 256 513 Q 280 494 284 458 Q 288 421 270 366 L 270 366 L 182 102 Q 162 42 188 42 L 188 42 Q 206 42 229 68 Q 252 94 278 140 Q 303 185 329 245 Q 354 305 378 372 Q 401 439 419 508 L 419 508 Z M 584 532 L 458 85 Q 451 61 453 50 Q 454 39 468 39 L 468 39 Q 484 39 499 55 Q 513 70 528 110 L 528 110 L 549 166 L 568 166 L 540 89 Q 527 51 505 28 Q 483 5 457 -4 Q 430 -14 402 -14 L 402 -14 Q 370 -14 350 -4 Q 330 6 320 23 L 320 23 Q 309 42 310 69 Q 311 95 319 126 L 319 126 L 421 518 Q 467 519 508 522 Q 549 525 584 532 L 584 532 Z"],[1993,"M 270 392 L 168 0 L 9 0 L 131 433 Q 138 458 136 469 Q 133 479 121 479 L 121 479 Q 104 479 90 464 Q 76 448 61 408 L 61 408 L 40 352 L 21 352 L 49 429 Q 63 468 84 491 Q 105 513 133 523 Q 161 532 192 532 L 192 532 Q 225 532 244 520 Q 262 507 270 486 Q 277 465 277 441 Q 276 416 270 392 L 270 392 Z M 424 511 L 424 511 Q 404 511 382 502 Q 360 493 336 465 Q 312 437 286 383 Q 259 328 230 238 Q 201 147 170 12 L 170 12 L 192 150 Q 223 263 249 337 Q 274 410 300 454 Q 325 497 355 515 Q 385 532 424 532 L 424 532 Q 467 532 490 507 Q 513 481 513 443 L 513 443 Q 513 413 500 387 Q 486 360 463 345 Q 439 329 409 329 L 409 329 Q 376 329 359 346 Q 341 363 341 396 L 341 396 Q 341 423 354 447 Q 367 470 389 487 Q 411 503 437 508 L 437 508 Q 434 509 431 510 Q 428 511 424 511 Z"]]}];
+const MESSAGE = 'knmouut 3leek a kbidaa 😭❤️';
+const $ = (id) => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (t) => Math.min(1, Math.max(0, t));
+const mix = (a, b, t) => a + (b - a) * t;
+const step = (a, b, t) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); };
+const pop = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.cos(t * 11) * Math.exp(-5.500 * t);   // springy 0 to 1
+const bump = (c, w, t) => Math.exp(-(((t - c) / w) ** 2));
+
+let time = still ? 6 : 0, pressed = -1;           // pressed: scene time of the press, or -1
+let press3d = () => {};
+
+// ---------- sound: small synth, starts with the press
+let audio;
+function sound() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const out = audio.createGain(), now = audio.currentTime; out.gain.value = .22; out.connect(audio.destination);
+    const note = (f, at, len, type = 'sine', vol = .5, to = f) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, now + at); o.frequency.exponentialRampToValueAtTime(to, now + at + len);
+      g.gain.setValueAtTime(0, now + at); g.gain.linearRampToValueAtTime(vol, now + at + .012); g.gain.exponentialRampToValueAtTime(.0008, now + at + len);
+      o.connect(g).connect(out); o.start(now + at); o.stop(now + at + len);
+    };
+    note(170, 0, .12, 'triangle', .9, 70);
+    note(330, .15, .3, 'triangle', .45, 990);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { note(f, .75 + i * .085, .9, 'sine', .4); note(f * 2, .75 + i * .085, .5, 'sine', .1); });
+    [523, 659, 988, 1319].forEach((f) => note(f, 1.4, 2.600, 'sine', .22));
+    for (let i = 0; i < 4; i++) { note(72, 1.7 + i * .95, .22, 'sine', 1, 44); note(66, 1.95 + i * .95, .26, 'sine', .8, 40); }
+  } catch {}
+}
+
+$('press').onclick = () => {
+  if (pressed >= 0) return;
+  pressed = time; sound();
+  $('msg').textContent = MESSAGE; document.body.classList.add('done'); press3d();
+};
+$('again').onclick = () => {
+  pressed = -1; time = still ? 6 : 0;
+  $('msg').textContent = ''; document.body.classList.remove('done'); press3d();
+};
+$('line').innerHTML = [...$('line').textContent].map((c) => `<i class="on">${c}</i>`).join('');
+const chars = [...document.querySelectorAll('#line i')];
+
+try { world(); } catch (e) { console.error(e); $('scene').remove(); document.body.classList.add('flat'); }
+
+function world() {
+const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
+const renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .1, 60);
+
+// Studio reflections, painted: two soft boxes and a strip light over blush walls.
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d'), sky = g.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#fff4f0'); sky.addColorStop(.45, '#f0b3b3'); sky.addColorStop(.55, '#c46a76'); sky.addColorStop(1, '#8a3346');
+  g.fillStyle = sky; g.fillRect(0, 0, 1024, 512);
+  const box = (x, y, w, h) => { for (let i = 8; i >= 0; i--) { g.fillStyle = `rgba(255,255,255,${i ? .16 : 1})`; g.fillRect(x - i * 3, y - i * 3, w + i * 6, h + i * 6); } };
+  box(60, 80, 130, 130); box(330, 60, 90, 170); box(600, 30, 260, 50); box(930, 140, 40, 150);
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.encoding = THREE.sRGBEncoding;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(t).texture;
+}
+const hemi = new THREE.HemisphereLight(lin('#ffffff'), lin('#e0707c'), .25); scene.add(hemi);
+const key = new THREE.DirectionalLight(lin('#fff3e6'), 1.500);
+key.position.set(-2.400, 5, 3.600); scene.add(key);
+const rim = new THREE.PointLight(lin('#ff3d74'), 0, 12, 1.500); rim.position.set(1.900, 2.600, -1.600); scene.add(rim);
+
+// Soft contact shadows, painted: lighter than shadow maps and calmer to look at.
+function glowTex(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(([at, color]) => q.addColorStop(at, color)); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const shadowTex = glowTex([[0, 'rgba(70,8,28,.75)'], [.35, 'rgba(70,8,28,.42)'], [.7, 'rgba(70,8,28,.1)'], [1, 'rgba(70,8,28,0)']]);
+function contact(w, d, x, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, .004, z); m.renderOrder = -1; scene.add(m); return m;
+}
+const botShadow = contact(2.300, 1.500, .05, .02), buttonShadow = contact(1.500, .9, .03, 1.120);
+
+// ---------- geometry
+const gloss = (color, more) => new THREE.MeshPhysicalMaterial({ color: lin(color), roughness: .3, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .8, ...more });
+const satin = (color, more) => new THREE.MeshStandardMaterial({ color: lin(color), roughness: .32, metalness: 0, envMapIntensity: .9, ...more });
+const gold = satin('#eeb09a', { metalness: 1, roughness: .2, envMapIntensity: 1.150 });
+function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m;
+}
+// Superellipsoid: a pebble between a ball (e = 1) and a box (e near 0). Its uv projects a picture on the front.
+function pebble(rx, ry, rz, e = 1, n = 48) {
+  const geo = new THREE.SphereGeometry(1, n, n * .75 | 0), p = geo.attributes.position, uv = geo.attributes.uv;
+  const f = (v) => Math.sign(v) * Math.abs(v) ** e;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), r = Math.sqrt(Math.max(0, 1 - y * y)), a = Math.atan2(p.getZ(i), p.getX(i));
+    const X = f(r) * f(Math.cos(a)), Y = f(y), Z = f(r) * f(Math.sin(a));
+    p.setXYZ(i, X * rx, Y * ry, Z * rz);
+    Z > .02 ? uv.setXY(i, X / 2 + .5, Y / 2 + .5) : uv.setXY(i, .01, .01);
+  }
+  geo.computeVertexNormals();
+  // Weld the seam and poles, where split vertices would show a crease.
+  const nn = geo.attributes.normal, seen = {};
+  for (let i = 0; i < p.count; i++) {
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e4)).join();
+    (seen[k] = seen[k] || []).push(i);
+  }
+  for (const ids of Object.values(seen)) if (ids.length > 1) {
+    const v = new THREE.Vector3(); ids.forEach((i) => v.add(new THREE.Vector3().fromBufferAttribute(nn, i))); v.normalize();
+    ids.forEach((i) => nn.setXYZ(i, v.x, v.y, v.z));
+  }
+  return geo;
+}
+function heartGeo(seg, rings, fat = .55) {
+  const pos = [], idx = [];
+  for (const side of [1, -1]) {
+    const base = pos.length / 3;
+    for (let r = 0; r <= rings; r++) {
+      const q = r / rings * Math.PI / 2, k = Math.sin(q);
+      for (let i = 0; i <= seg; i++) {
+        const a = i / seg * Math.PI * 2, c = Math.cos;
+        const x = Math.sin(a) ** 3, y = (13 * c(a) - 5 * c(2 * a) - 2 * c(3 * a) - c(4 * a)) / 16;
+        pos.push(x * k, (y - .05) * k + .1, side * fat * Math.cos(q));
+      }
+    }
+    for (let r = 0; r < rings; r++) for (let i = 0; i < seg; i++) {
+      const a = base + r * (seg + 1) + i, b = a + seg + 1;
+      side > 0 ? idx.push(a, b, a + 1, b, b + 1, a + 1) : idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  // Winding is chosen so faces point outwards for a clockwise outline.
+  for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  // Soften the ridge the outline's cusps leave along the middle.
+  const n = g.attributes.normal, v = new THREE.Vector3();
+  for (let i = 0; i < n.count; i++) {
+    const x = pos[i * 3], side = Math.sign(pos[i * 3 + 2]) || 1;
+    if (Math.abs(x) < .34 && pos[i * 3 + 1] < .62) { v.fromBufferAttribute(n, i); v.x *= step(0, .34, Math.abs(x)); v.z += side * .02; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+  }
+  return g;
+}
+const heartHi = heartGeo(72, 22), heartLo = heartGeo(18, 5);
+heartHi.computeBoundingBox();
+
+function letterGeo(d, depth, thick, size) {
+  const path = new THREE.ShapePath(), t = d.split(' ');
+  for (let i = 0; i < t.length;) {
+    const op = t[i++], take = (n) => t.slice(i, i += n).map(Number);
+    if (op === 'M') path.moveTo(...take(2));
+    else if (op === 'L') path.lineTo(...take(2));
+    else if (op === 'Q') path.quadraticCurveTo(...take(4));
+    else if (op === 'C') path.bezierCurveTo(...take(6));
+  }
+  return new THREE.ExtrudeGeometry(path.toShapes(), { depth, bevelEnabled: true, bevelThickness: thick, bevelSize: size, bevelOffset: -size * .45, bevelSegments: 4, curveSegments: 7 });
+}
+
+// ---------- Bahae
+const white = '#fffaf6', red = '#c8062f', pearl = satin(white), dark = satin('#3a0f1c');
+const bot = new THREE.Group(); scene.add(bot);
+const body = new THREE.Group(); body.position.y = .16; bot.add(body);
+
+const badge = document.createElement('canvas'); badge.width = badge.height = 512;
+const badgeTex = new THREE.CanvasTexture(badge); badgeTex.encoding = THREE.sRGBEncoding; badgeTex.anisotropy = 8;
+function drawBadge() {
+  const g = badge.getContext('2d'); g.fillStyle = white; g.fillRect(0, 0, 512, 512);
+  const ao = g.createRadialGradient(256, 0, 40, 256, 0, 200); ao.addColorStop(0, '#c98f8c'); ao.addColorStop(1, '#c98f8c00');
+  g.fillStyle = ao; g.fillRect(0, 0, 512, 512);                      // the head's shade on the chest
+  g.fillStyle = '#a8505a'; g.font = 'italic 800 80px "Playfair Display", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('Bahae', 256, 226); badgeTex.needsUpdate = true;
+}
+drawBadge(); document.fonts?.load('italic 800 80px "Playfair Display"').then(() => { drawBadge(); if (still) draw(); }).catch(() => {});
+mesh(pebble(.5, .52, .44, .86), satin('#ffffff', { map: badgeTex, roughness: .28 }), body, 0, .5, 0);
+const belt = mesh(new THREE.TorusGeometry(.445, .018, 10, 64), gold, body, 0, .2, 0); belt.rotation.x = Math.PI / 2; belt.scale.set(1, .88, 1);
+mesh(new THREE.CylinderGeometry(.2, .24, .16, 32), dark, body, 0, 1.03, 0);
+const feet = [-1, 1].map((s) => mesh(pebble(.22, .13, .29, .8, 24), pearl, bot, s * .24, .12, .06));
+
+const arms = [-1, 1].map((s) => {
+  const a = new THREE.Group(); a.position.set(s * .47, .76, .02); body.add(a);
+  mesh(new THREE.SphereGeometry(.115, 24, 18), gold, a);
+  mesh(pebble(.088, .24, .088, .85, 20), pearl, a, 0, -.24, 0);
+  mesh(pebble(.125, .125, .125, .9, 20), pearl, a, 0, -.49, 0);
+  return a;
+});
+
+const head = new THREE.Group(); head.position.y = 1.08; body.add(head);
+mesh(pebble(.84, .62, .62, .72, 56), gloss(white), head, 0, .58, 0);
+const face = document.createElement('canvas'); face.width = 512; face.height = 368;
+const fg = face.getContext('2d'), faceTex = new THREE.CanvasTexture(face); faceTex.encoding = THREE.sRGBEncoding; faceTex.generateMipmaps = false; faceTex.minFilter = THREE.LinearFilter;
+mesh(pebble(.7, .48, .3, .66, 56), gloss('#0f0408', { roughness: .16, emissive: new THREE.Color('#fff'), emissiveMap: faceTex, emissiveIntensity: 1.250, envMapIntensity: .55 }), head, 0, .57, .375);
+for (const s of [-1, 1]) {
+  const ear = mesh(new THREE.CylinderGeometry(.2, .23, .13, 40), gold, head, s * .87, .58, 0); ear.rotation.z = -s * Math.PI / 2;
+  const cap = mesh(new THREE.CylinderGeometry(.11, .13, .07, 32), pearl, head, s * .95, .58, 0); cap.rotation.z = -s * Math.PI / 2;
+}
+const antenna = new THREE.Group(); antenna.position.set(0, 1.17, 0); head.add(antenna);
+mesh(new THREE.CylinderGeometry(.022, .03, .3, 12), dark, antenna, 0, .13, 0);
+const bulbMat = gloss('#ff2454', { emissive: lin('#ff1445'), emissiveIntensity: .5 });
+const bulb = mesh(heartHi, bulbMat, antenna, 0, .37, 0); bulb.scale.setScalar(.15);
+
+// The heart he hugs at the end
+const hug = new THREE.Group(); hug.position.set(0, .5, .56); body.add(hug);
+const hugHeart = mesh(heartHi, gloss('#d00634', { roughness: .2 }), hug); hugHeart.scale.set(.46, .45, .36);
+{
+  const { w, g } = WORDS[3], s = .54 / w, mat = satin('#ffe9dd', { roughness: .22, metalness: .25 });
+  for (const [x, d] of g) mesh(letterGeo(d, 50, 24, 12), mat, hug, (x - w / 2) * s, -.055, .185).scale.setScalar(s);
+}
+
+// ---------- the button
+const button = new THREE.Group(); button.position.set(0, .27, 1.120); button.rotation.x = -.72; scene.add(button);
+const plate = (r1, r2, h, c, z) => { const m = mesh(new THREE.CylinderGeometry(r1, r2, h, 72), c, button, 0, 0, z); m.rotation.x = Math.PI / 2; return m; };
+plate(.43, .46, .1, pearl, -.05); plate(.4, .41, .03, gold, .01); plate(.375, .375, .032, pearl, .012);
+const cap = mesh(heartHi, gloss(red, { roughness: .2, emissive: lin('#ff0030') }), button, 0, -.03, .05);
+const ring = new THREE.Mesh(new THREE.RingGeometry(.46, .49, 72), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); button.add(ring);
+
+// ---------- the message
+const letters = [], words = new THREE.Group(); scene.add(words);
+{
+  const front = satin('#fff1e8', { roughness: .24, metalness: .15, emissive: lin('#ff9f9f'), emissiveIntensity: .1 }), em = 960, unit = 2.720 / (WORDS[2].w + em * 2.150);
+  const add = (o, x, line) => { words.add(o); o.userData = { x, y: -line * .56, i: letters.length }; letters.push(o); };
+  WORDS.slice(0, 3).forEach(({ w, g }, line) => {
+    const full = line === 2 ? w + em * 2.150 : w;
+    for (const [x, d] of g) {
+      const geo = letterGeo(d, 110, 26, 12); geo.computeBoundingBox();
+      const cx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2; geo.translate(-cx, -300, -20);
+      const o = new THREE.Group(), m = mesh(geo, [front, gold], o); m.scale.setScalar(unit); add(o, (x + cx - full / 2) * unit, line);
+    }
+    if (line === 2) ['😭', '❤️'].forEach((e, i) => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const q = c.getContext('2d'); q.font = '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(e, 128, 140);
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+      const o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.200, 1.200), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+      m.scale.setScalar(unit * em); m.position.z = .06; o.add(m);
+      add(o, (w + em * (.62 + i * 1.020) - full / 2) * unit, 2);
+    });
+  });
+}
+
+// ---------- particles: hearts and tears
+function swarm(geo, mat, n, colors) {
+  const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; scene.add(m);
+  if (colors) for (let i = 0; i < n; i++) m.setColorAt(i, lin(colors[i % colors.length]));
+  return { m, next: 0, p: Array.from({ length: n }, () => ({ x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, s: 0, life: 0, r: rnd(0, 6), w: rnd(-3, 3) })) };
+}
+const hearts = swarm(heartLo, new THREE.MeshStandardMaterial({ roughness: .22, metalness: .35 }), 90, ['#d00634', '#eeb09a', '#ffe9dd', '#a80428']);
+const tears = swarm(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: lin('#7fd8ff'), roughness: .05, metalness: .1 }), 36);
+const bokehTex = glowTex([[0, 'rgba(255,190,170,.9)'], [.6, 'rgba(255,150,140,.55)'], [.8, 'rgba(255,130,130,.18)'], [1, 'rgba(255,120,120,0)']]);
+const bokeh = Array.from({ length: 16 }, (_, i) => {
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bokehTex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  b.userData = { x: (i % 4 - 1.500) * 1.300 + rnd(-.5, .5), y: (i >> 2) * 1.500 - .4 + rnd(-.5, .5), z: rnd(-4, -2), o: rnd(.12, .34), w: rnd(.4, .9) };
+  b.scale.setScalar(rnd(.12, .5)); scene.add(b); return b;
+});
+const spawn = (s, o) => Object.assign(s.p[s.next++ % s.p.length], { life: 1 }, o);
+function boom(n, x, y, z, power) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, 6.283), u = rnd(-.35, 1), v = power * rnd(.45, 1), k = Math.sqrt(1 - u * u);
+    spawn(hearts, { x, y, z, vx: Math.cos(a) * k * v, vy: u * v + 1, vz: Math.sin(a) * k * v * .7, s: rnd(.025, .08) });
+  }
+}
+const d = new THREE.Object3D();
+function run(s, dt, g, drag, fade) {
+  s.p.forEach((p, i) => {
+    if (p.life > 0) {
+      const k = Math.exp(-drag * dt); p.vx *= k; p.vz *= k; p.vy = (p.vy - g * dt) * k;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.life -= dt * fade;
+    }
+    d.position.set(p.x, p.y, p.z); d.rotation.set(Math.sin(time + p.r) * .4, time * p.w + p.r, Math.sin(time * 1.3 + p.r) * .35);
+    d.scale.setScalar(p.life > 0 ? p.s * clamp(p.life * 5) : 1e-5); d.updateMatrix(); s.m.setMatrixAt(i, d.matrix);
+  });
+  s.m.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- LED face
+const LED = '#ffe4e6', TEAR = '#7fdcff', HOT = '#ff3b66';
+function ledHeart(x, y, r) {
+  fg.fillStyle = HOT; fg.beginPath(); fg.moveTo(x, y + r);
+  fg.bezierCurveTo(x - r * 1.9, y - r * .2, x - r * .9, y - r * 1.300, x, y - r * .4);
+  fg.bezierCurveTo(x + r * .9, y - r * 1.300, x + r * 1.9, y - r * .2, x, y + r); fg.fill();
+}
+function pill(x, y, w, h) { const r = Math.min(w, h) / 2; fg.beginPath(); fg.moveTo(x - w / 2 + r, y - h / 2); for (const [cx, cy, a] of [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]]) fg.arc(x + cx * (w / 2 - r), y + cy * (h / 2 - r), r, a * Math.PI / 180, (a + 90) * Math.PI / 180); fg.closePath(); fg.fill(); }
+function drawFace(mode, lx, ly, talk) {
+  fg.globalAlpha = 1; fg.fillStyle = '#000'; fg.fillRect(0, 0, 512, 368);
+  const L = 164 + lx * 20, R = 348 + lx * 20, Y = 158 - ly * 16;
+  fg.lineCap = 'round'; fg.lineJoin = 'round'; fg.strokeStyle = fg.fillStyle = LED;
+  if (mode === 'idle') {
+    const b = time % 3.400, open = still ? 1 : 1 - bump(3.100, .07, b) * .94;
+    for (const x of [L, R]) { pill(x, Y, 54, Math.max(9, 92 * open)); }
+    fg.fillStyle = '#000'; if (open > .6) for (const x of [L, R]) { fg.beginPath(); fg.arc(x + 9 + lx * 5, Y - 20 - ly * 5, 11, 0, 7); fg.fill(); }
+    fg.fillStyle = HOT; fg.globalAlpha = .55; for (const x of [L - 52, R + 52]) pill(x, Y + 66, 46, 22);
+    fg.globalAlpha = 1; fg.fillStyle = LED;
+    const m = 256 + lx * 24;
+    if (talk > .05) pill(m, Y + 80, 48 - talk * 8, 12 + talk * 34);
+    else { fg.lineWidth = 12; fg.beginPath(); fg.arc(m, Y + 60, 30, .35, Math.PI - .35); fg.stroke(); }
+  } else if (mode === 'wow') {
+    for (const x of [L, R]) { fg.beginPath(); fg.arc(x, Y, 52, 0, 7); fg.fill(); }
+    fg.fillStyle = '#000'; for (const x of [L, R]) { fg.beginPath(); fg.arc(x, Y, 22, 0, 7); fg.fill(); }
+    fg.fillStyle = LED; pill(256, Y + 92, 40, 52);
+  } else if (mode === 'love') {
+    const k = 1 + .14 * Math.sin(time * 11); ledHeart(158, 156, 54 * k); ledHeart(354, 156, 54 * k);
+    fg.beginPath(); fg.arc(256, 212, 46, 0, Math.PI); fg.closePath(); fg.fillStyle = LED; fg.fill();
+  } else {                                     // crying, like the emoji
+    const sob = Math.sin(time * 17) * 4;
+    fg.fillStyle = TEAR; for (const x of [152, 360]) { fg.beginPath(); fg.moveTo(x - 27, 146); fg.lineTo(x + 27, 146); fg.lineTo(x + 33, 368); fg.lineTo(x - 33, 368); fg.fill(); }
+    fg.strokeStyle = '#d9f6ff'; fg.lineWidth = 7;
+    for (const x of [152, 360]) for (let i = 0; i < 4; i++) { const y = 160 + (i * 56 + time * 260) % 224; fg.beginPath(); fg.moveTo(x - 10 + i % 2 * 20, y); fg.lineTo(x - 10 + i % 2 * 20, y + 22); fg.stroke(); }
+    fg.strokeStyle = LED; fg.lineWidth = 15;
+    for (const [x, s] of [[152, 1], [360, -1]]) {
+      fg.beginPath(); fg.moveTo(x - 46, 134 + sob); fg.quadraticCurveTo(x, 162 + sob, x + 46, 134 + sob); fg.stroke();
+      fg.beginPath(); fg.moveTo(x - s * 38, 88 + sob); fg.lineTo(x + s * 32, 70 + sob); fg.stroke();
+    }
+    fg.fillStyle = LED; fg.beginPath(); fg.ellipse(256, 246 + sob, 44, 48, 0, 0, 7); fg.fill();
+    fg.fillStyle = HOT; fg.beginPath(); fg.ellipse(256, 274 + sob, 28, 17, 0, 0, 7); fg.fill();
+  }
+  faceTex.needsUpdate = true;
+}
+
+// ---------- pointer and layout
+let frame = 0, tx = 0, ty = 0, px = 0, py = 0, seenPointer = -9, fired = 0, tapped = -9;
+const canvas = $('scene');
+const look = (e) => { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; seenPointer = time; };
+addEventListener('pointermove', (e) => { look(e); if (still) draw(); });
+canvas.addEventListener('pointerdown', (e) => {
+  look(e); tapped = time;
+  if (still) return draw();
+  const v = new THREE.Vector3(tx, ty, .5).unproject(camera).sub(camera.position).normalize(), k = (.9 - camera.position.z) / v.z;
+  v.multiplyScalar(k).add(camera.position); boom(pressed < 0 ? 7 : 16, v.x, v.y, v.z, 2);
+});
+press3d = () => { fired = 0; if (still) draw(); };
+
+const view = { w: 0, h: 0 }, proj = new THREE.Vector3();
+function resize() {
+  view.w = innerWidth; view.h = innerHeight; renderer.setSize(view.w, view.h, false); camera.aspect = view.w / view.h; camera.updateProjectionMatrix();
+  if (still) draw();
+}
+const fit = (w, h) => Math.max(h, w / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360);
+const screen = (v) => { proj.copy(v).project(camera); return [(proj.x + 1) / 2 * view.w, (1 - proj.y) / 2 * view.h]; };
+const anchor = new THREE.Vector3();
+
+function draw(dt = 0) {
+  const t = time, s = pressed < 0 ? -1 : still ? 9 : t - pressed;     // s: seconds since the press
+  const after = s >= 0, show = step(.42, 1.300, s);
+  if (t - seenPointer > 2.500 && !still) { tx = Math.sin(t * .7) * .5; ty = pressed < 0 ? -.25 + Math.sin(t * .9) * .25 : .3; }
+  const k = still ? 1 : 1 - Math.exp(-dt * 6); px += (tx - px) * k; py += (ty - py) * k;
+
+  // One-off moments
+  if (after && !still) {
+    if (fired === 0 && s > .45) { fired = 1; boom(64, 0, 1.100, .5, 4.600); }
+    if (fired === 1 && s > 1.350) { fired = 2; boom(16, 0, .6, .7, 2.400); }
+    if (s > 1.500 && Math.random() < dt * 5) spawn(hearts, { x: rnd(-2.200, 2.200), y: -.3, z: rnd(-2, .6), vx: 0, vy: rnd(1.500, 2.600), vz: 0, s: rnd(.03, .08) });
+  }
+
+  // Backdrop and light
+  $('night').style.opacity = show; $('flash').style.opacity = after && !still ? .85 * bump(.5, .1, s) : 0;
+  key.intensity = mix(1.500, 1.250, show); hemi.intensity = mix(.25, .1, show); rim.intensity = show * 7;
+  renderer.toneMappingExposure = mix(1.200, 1.150, show);
+  $('day').style.visibility = show === 1 ? 'hidden' : 'visible';
+  bokeh.forEach((b, i) => {
+    const u = b.userData; b.material.opacity = show * u.o * (.65 + .35 * Math.sin(t * u.w + i));
+    b.position.set(u.x + Math.sin(t * .13 + i) * .3, u.y + Math.sin(t * u.w * .5 + i * 2) * .2, u.z); b.visible = show > 0;
+  });
+
+  // Bahae: drops in, breathes, then squat, jump and spin, land, sob
+  const drop = still ? 1 : clamp(t / .5), land = still ? 0 : bump(.58, .1, t) - .45 * bump(.8, .1, t);
+  const squat = after ? step(.1, .38, s) - step(.4, .5, s) : 0, air = clamp((s - .45) / .75), up = after ? 4 * air * (1 - air) : 0;
+  const thud = after ? bump(1.260, .09, s) - .4 * bump(1.480, .1, s) : 0;
+  const sobbing = after ? step(2.700, 3.100, s) : 0, breathe = still ? 0 : Math.sin(t * 2.400) * .012;
+  const squash = 1 + breathe - land * .2 - squat * .2 - thud * .2 + up * .06 + sobbing * Math.sin(t * 17) * .008;
+  bot.position.y = 3.600 * (1 - drop * drop) + up * .85;
+  bot.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+  const spin = step(.45, 1.200, s) * Math.PI * 2;
+  bot.rotation.y = px * .12 + (after ? spin : 0);
+  feet.forEach((f, i) => { f.rotation.x = up * .7; f.position.y = .12 - up * .05; });
+  head.rotation.set(-py * .2 + (after ? -.06 * sobbing : .05), px * .32, Math.sin(t * 1.300) * .045 + (t - tapped < .6 ? Math.sin((t - tapped) * 20) * .08 * (1 - (t - tapped) / .6) : 0));
+  head.position.y = 1.080 + breathe * .8;
+  const lift = clamp(1 - bot.position.y * .55); botShadow.material.opacity = lift * mix(.8, 1, show); botShadow.scale.setScalar(1 + bot.position.y * .3);
+  antenna.rotation.z = Math.sin(t * 5) * .06 + thud * .5 + land * .4;
+  bulbMat.emissiveIntensity = .5 + .5 * Math.max(0, Math.sin(t * 4)) + show;
+
+  // Arms: one waves and one points at the button, then both up, then around the heart
+  const cheer = after ? step(.4, .6, s) - step(1.100, 1.400, s) : 0, hold = after ? step(1.150, 1.450, s) : 0, calm = 1 - Math.max(cheer, hold);
+  const wave = Math.sin(t * 5.200) * .2 * (still ? 0 : 1), hello = still ? 1 : step(.9, 1.200, t);
+  arms[1].rotation.set(-1.330 * hold - .1 * calm, 0, calm * mix(.25, 2.300 + wave, hello) + cheer * 2.700 - hold * .1);
+  arms[0].rotation.set(-1.330 * hold - calm * hello * (.75 + Math.sin(t * 5) * .1), 0, -(calm * .25 - calm * hello * .1 + cheer * 2.700) + hold * .1);
+  const beat = Math.max(0, Math.sin(t * 6.600)) ** 4 * .06;
+  hug.scale.setScalar(Math.max(1e-4, pop((s - 1.250) / 1) * (1 + (still ? 0 : beat)))); hug.visible = after && s > 1.250;
+
+  // Face
+  const talking = !after && t > 1.200 && t < 2.700 && !still;
+  const cycle = (s - 1.300) % 6;
+  if (still || !(frame++ & 1)) drawFace(!after ? 'idle' : s < 1.300 ? 'wow' : still || cycle > 1.600 ? 'cry' : 'love', px, py, talking ? Math.abs(Math.sin(t * 13)) : 0);
+  if (after && !still && s > 1.300 && cycle > 1.600 && Math.random() < dt * 12) {
+    const side = Math.random() < .5 ? -1 : 1;
+    spawn(tears, { x: side * .62, y: 1.720, z: .62, vx: side * rnd(.7, 1.500), vy: rnd(1, 2), vz: rnd(.1, .6), s: rnd(.02, .042) });
+  }
+
+  // Button
+  const rise = still ? 1 : pop((t - 1.700) / 1.100), gone = after ? step(.3, .5, s) : 0, pulse = still ? 0 : t * .9 % 1;
+  buttonShadow.material.opacity = clamp(rise) * (1 - gone) * .8;
+  button.visible = rise > 0 && gone < 1; button.scale.setScalar(Math.max(1e-4, rise * (1 - gone)));
+  const pushed = after ? step(0, .08, s) - .6 * step(.12, .25, s) : 0;
+  cap.scale.set(.275 * (1 + pushed * .06), .275 * (1 + pushed * .06), .3 * (1 - pushed * .55)).multiplyScalar(1 + (after || still ? 0 : .05 * Math.sin(t * 5.650)));
+  cap.material.emissiveIntensity = after ? .8 : .12 + .16 * Math.max(0, Math.sin(t * 5.650));
+  ring.scale.setScalar(1 + pulse * .55); ring.material.opacity = after || still ? 0 : (1 - pulse) * .8;
+
+  // Letters pop out of him and hang above his head
+  words.visible = after && s > .7;
+  const topY = 4.300;
+  for (const o of letters) {
+    const u = o.userData, e = still ? 1 : pop((s - .75 - u.i * .055) / 1.200), f = still ? 1 : step(0, .4, s - .75 - u.i * .055);
+    o.scale.setScalar(Math.max(1e-4, e));
+    o.position.set(mix(0, u.x, f), mix(1.600, topY + u.y, f) + (still ? 0 : Math.sin(t * 2 + u.x * 1.600) * .025), mix(0, .2, f));
+    o.rotation.set(0, (1 - f) * 2 * (u.x > 0 ? 1 : -1) + px * .16, still ? 0 : Math.sin(t * 1.700 + u.i) * .035);
+  }
+
+  run(hearts, dt, after && s > 2 ? .6 : 3.200, .9, .3); run(tears, dt, 6, .1, .8);
+
+  // Camera: close on him, then back and up for the message
+  const c = step(.4, 1.700, s);
+  const dist = (still ? 1 : mix(1.120, 1, step(0, 3, t))) * mix(fit(2.550, 4.500), fit(2.980, 5.300), c), y = mix(1.500, 2.330, c);
+  const shake = after && !still ? .05 * bump(1.270, .1, s) * Math.sin(s * 90) : 0;
+  camera.position.set(px * .35, y + .75 + py * .15 + shake, dist); camera.lookAt(0, y, 0);
+  camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+
+  // Bubble and tap target follow the 3D scene
+  if (!after) {
+    const [bx, by] = screen(anchor.set(px * .1, 3.020, 0)), say = $('say'), b = still ? 1 : pop((t - .95) / .9);
+    const half = say.offsetWidth / 2, x = Math.min(Math.max(bx, half + 12), view.w - half - 12);
+    say.style.transform = `translate(${x - half}px,${Math.max(12, by - say.offsetHeight)}px) scale(${Math.max(0, b)}) rotate(${still ? 0 : Math.sin(t * 1.600) * 1.200}deg)`;
+    chars.forEach((c, i) => c.classList.toggle('on', still || t > 1.200 + i * .07));
+    const [cx, cy] = screen(anchor.set(0, .3, 1.150)), [ex] = screen(anchor.set(.5, .3, 1.150)), r = Math.max(44, ex - cx);
+    Object.assign($('press').style, { width: r * 2 + 'px', height: r * 2 + 'px', transform: `translate(${cx - r}px,${cy - r}px)` });
+  }
+}
+addEventListener('resize', resize); resize();
+if (still) { setTimeout(draw, 300); return; }
+// Draw everything once off screen, so nothing compiles or uploads at the moment of the press.
+{
+  const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } o.userData.culled = o.frustumCulled; o.frustumCulled = false; });
+  const target = new THREE.WebGLRenderTarget(16, 16); target.texture.encoding = THREE.sRGBEncoding;
+  renderer.compile(scene, camera); renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.setRenderTarget(null); target.dispose();
+  scene.traverse((o) => { o.frustumCulled = o.userData.culled; }); hidden.forEach((o) => { o.visible = false; });
+}
+// Lower the resolution a notch whenever the device can't hold a smooth rate.
+let last = 0, slow = 0, count = 0, ratio = Math.min(devicePixelRatio, 2);
+function pace(ms) {
+  if (ms > 250) return;                           // tab was in the background
+  slow += ms; if (++count < 30) return;
+  if (slow / count > 19 && ratio > 1) { ratio = Math.max(1, ratio * .82); renderer.setPixelRatio(ratio); resize(); }
+  slow = count = 0;
+}
+requestAnimationFrame(function loop(now) {
+  const ms = now - (last || now), dt = Math.min(.1, ms / 1000); last = now; pace(ms); time += dt;
+  draw(dt); requestAnimationFrame(loop);
+});
+}
+}
+</script>
+</body>
+</html>

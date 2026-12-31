@@ -2,6 +2,10 @@ name = "music-bot"
 main = "src/index.js"
 compatibility_date = "2025-10-01"
 
+# Static pages, served before the bot: public/nour/ is /nour/
+[assets]
+directory = "./public"
+
 # No database_id: wrangler creates the database on the first deploy.
 [[d1_databases]]
 binding = "DB"
