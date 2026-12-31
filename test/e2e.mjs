@@ -138,6 +138,12 @@ try {
   pushStatus = 410; await nap(); assert.equal((await love(mine, 'POST', 'heart')).result, 'waiting');
   assert.equal((await love(mine, 'GET', 'state')).otherOn, false, 'dead subscriptions are dropped');
 
+  pushStatus = 201; pushes.length = 0;
+  await love(mine, 'PUT', 'sub', sub); assert.equal(pushes.length, 0);
+  await love(hers, 'PUT', 'sub', sub); assert.equal(pushes.length, 1, 'the other hears about the consent');
+  assert.match(ece.decrypt(pushes[0].body, { version: 'aes128gcm', privateKey: phone, authSecret: auth }).toString(), /Nour.*قبلات/);
+  await love(hers, 'PUT', 'sub', sub); assert.equal(pushes.length, 1, 'but only once');
+
   quota = true;
   await hook({ message: { chat, from, text: 'someone new' } });
   assert.match(calls.at(-1)[1].text, /الحد اليومي/);

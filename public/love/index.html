@@ -62,7 +62,7 @@ async function api(method, path, body) {
 const note = (t, ms = 6000) => { $('note').textContent = t; clearTimeout(noteTimer); if (ms) noteTimer = setTimeout(idle, ms); };
 const idle = () => {
   $('title').textContent = `ورك على القلب، يوصل لـ ${state.other}`;
-  $('note').textContent = state.otherOn ? '' : `الإشعارات مازال ما مفعّلينش عند ${state.other}. القلوب كيتسناو حتى يتحل التطبيق.`;
+  $('note').textContent = state.otherOn ? `✅ ${state.other} متصل، القلوب كيوصلو` : `⏳ كنتسناو ${state.other} حتى تكون الموافقة`;
 };
 
 // ---------- agreeing to notifications

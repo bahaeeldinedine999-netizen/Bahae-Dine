@@ -35,6 +35,12 @@ export async function love(env, req, url) {
   const other = await db.prepare('SELECT * FROM lovers WHERE owner = ? AND role != ?').bind(me.owner, me.role).first();
   const setSub = (role, sub) => db.prepare('UPDATE lovers SET sub = ? WHERE owner = ? AND role = ?').bind(sub, me.owner, role).run();
 
+  const pushOther = async (body) => {
+    const result = await sendPush(db, url.origin, JSON.parse(other.sub), { title: me.name, body, url: `/love/?k=${encodeURIComponent(other.token)}` });
+    if (result === 'gone') await setSub(other.role, null);
+    return result;
+  };
+
   switch (`${req.method} ${url.pathname}`) {
     case 'GET /love/api/state':
       return json({ me: me.name, other: other.name, role: me.role, on: !!me.sub, otherOn: !!other.sub, vapid: (await vapidKeys(db)).publicKey });
@@ -46,6 +52,7 @@ export async function love(env, req, url) {
       const sub = await req.json().catch(() => null);
       if (!validSubscription(env, sub)) return json({ error: 'subscription' }, 400);
       await setSub(me.role, JSON.stringify({ endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }));
+      if (!me.sub && other.sub) await pushOther(me.role === 'b' ? 'قبلات ✅ دابا القلوب كيوصلوها' : 'قبل ✅ دابا القلوب كيوصلوه').catch(console.error);
       return json({ ok: true });
     }
     case 'DELETE /love/api/sub':
@@ -61,10 +68,7 @@ export async function love(env, req, url) {
         db.prepare('DELETE FROM hearts WHERE owner = ? AND at < ?').bind(me.owner, now - 30 * 86400e3),
       ]);
       if (!other.sub) return json({ result: 'waiting' });
-      const result = await sendPush(db, url.origin, JSON.parse(other.sub), {
-        title: me.name, body: 'Kanbghiiiik 🥹', url: `/love/?k=${encodeURIComponent(other.token)}`,
-      });
-      if (result === 'gone') await setSub(other.role, null);
+      const result = await pushOther('Kanbghiiiik 🥹');
       return json({ result: result === 'gone' ? 'waiting' : result });
     }
   }
