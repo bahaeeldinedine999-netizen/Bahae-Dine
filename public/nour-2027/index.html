@@ -29,6 +29,12 @@ h1 .e{font-size:.86em}
 @keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 #gl{z-index:1}
 .gl .w .h{display:none}
+#gate{position:absolute;inset:0;z-index:3;display:none;width:100%;border:0;background:none;color:inherit;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.shut #gate{display:block}.shut header,.shut #house{display:none}
+#gate:focus-visible{outline:3px solid #ff9aa2;outline-offset:-8px}
+#gate span{position:absolute;left:0;right:0;top:64%;font:400 clamp(38px,11vw,68px)/1.25 "Berkshire Swash",Georgia,serif;color:#fff;text-shadow:0 2px 0 #7d0518,0 0 18px #ff2b4a,0 0 40px #ff2b4a;animation:word .9s cubic-bezier(.2,1.5,.4,1) both,call 1.8s 1s ease-in-out infinite}
+#gate svg{position:absolute;left:50%;top:40%;width:190px;margin:-95px;overflow:visible}.gl #gate svg{display:none}
+@keyframes call{50%{transform:scale(1.06)}}
 .rise{animation:rise 1.4s cubic-bezier(.2,.9,.3,1) both}
 @keyframes rise{from{transform:translateY(70px);opacity:0}}
 #glow{opacity:0;transition:opacity 2s}.end #glow{opacity:1}
@@ -46,8 +52,9 @@ h1 .e{font-size:.86em}
 @keyframes g{50%{opacity:.35}}
 @keyframes k{50%{stroke-width:12}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main>
+</style></head><body><main class="shut">
 <div id="dawn"></div><canvas id="sky" aria-hidden="true"></canvas>
+<button id="gate"><svg viewBox="0 0 32 30" aria-hidden="true"><path fill="#e0062a" d="M16 29C-8 12 4-4 16 6 28-4 40 12 16 29z"/></svg><span>Dkhel abentyy</span></button>
 <header><svg class="orn" viewBox="0 0 270 30" aria-hidden="true"><path pathLength="1" d="M128 15C104 2 84 26 62 15S30 4 22 13s6 15 10 6M142 15C166 2 186 26 208 15S240 4 248 13s-6 15-10 6"/><path pathLength="1" d="M112 9q-8-9-17-4M158 9q8-9 17-4M76 20q-8 8-17 3M194 20q8 8 17 3"/><path class="s" d="M135 24C122 15 126 6 131 7q3 0 4 4 1-4 4-4c5-1 9 8-4 17zM12 15l4-4 4 4-4 4zM250 15l4-4 4 4-4 4z"/></svg><h1 id="t" dir="ltr" aria-live="polite">Warkii 3la kol sarjeem a bentyy ❤️🥹</h1><svg class="orn b" viewBox="0 0 270 30" aria-hidden="true"><path pathLength="1" d="M128 15C104 2 84 26 62 15S30 4 22 13s6 15 10 6M142 15C166 2 186 26 208 15S240 4 248 13s-6 15-10 6"/><path pathLength="1" d="M112 9q-8-9-17-4M158 9q8-9 17-4M76 20q-8 8-17 3M194 20q8 8 17 3"/><path class="s" d="M135 24C122 15 126 6 131 7q3 0 4 4 1-4 4-4c5-1 9 8-4 17zM12 15l4-4 4 4-4 4zM250 15l4-4 4 4-4 4z"/></svg><button id="again" hidden><b style="font:400 1em/1 Lobster,serif">3</b>awed</button></header>
 <svg id="house" class="rise" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" role="group" aria-label="دار فيها خمسة ديال الشراجم">
 <defs>
@@ -111,13 +118,19 @@ const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList
 $('dawn').style.opacity=lit.length/N*.8;say(lit.length?L[lit[lit.length-1]]:OPEN);$('again').hidden=true};
 let wait=0;
 const M=document.querySelector('main');
-const finish=()=>{say(END);M.classList.add('end');party();window.Hearts?.end();wait=setTimeout(()=>{$('again').hidden=false},3500)};
-const tap=i=>{if(lit.includes(i)){if(!M.classList.contains('end'))say(L[i]);return}
+// One audio element for every line: phones unlock it on the first tap, and the kiss can then play from a timer.
+const au=new Audio(),src=Array.from({length:7},(_,i)=>`v${i}.mp3`);
+src.forEach((u,i)=>fetch(u).then(r=>r.ok?r.blob():0).then(b=>{if(b)src[i]=URL.createObjectURL(b)}).catch(()=>{}));
+const speak=i=>{au.src=src[i];au.play().catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause()});
+$('gate').onclick=()=>{M.classList.remove('shut');speak(0);window.Hearts?.enter();show()};
+const finish=()=>{say(END);M.classList.add('end');setTimeout(()=>{if(M.classList.contains('end'))speak(6)},700);party();window.Hearts?.end();wait=setTimeout(()=>{$('again').hidden=false},3500)};
+const tap=i=>{if(lit.includes(i)){if(!M.classList.contains('end')){say(L[i]);speak(i+1)}return}
 if(i!=lit.length){const n=$('w'+lit.length);n.classList.remove('hey');void n.getBoundingClientRect();n.classList.add('hey');return}
-lit.push(i);show();window.Hearts?.light(i);if(lit.length==N)wait=setTimeout(finish,3600)};
+lit.push(i);show();speak(i+1);window.Hearts?.light(i);if(lit.length==N)wait=setTimeout(finish,3600)};
 $('ws').addEventListener('click',e=>{const w=e.target.closest('.w');if(w)tap(+w.id.slice(1))});
 $('ws').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(+e.target.id.slice(1))}});
-$('again').onclick=()=>{clearTimeout(wait);clearInterval(timer);timer=0;lit=[];M.classList.remove('end');window.Hearts?.reset();show()};
+$('again').onclick=()=>{clearTimeout(wait);clearInterval(timer);timer=0;lit=[];M.classList.remove('end');window.Hearts?.reset();show();speak(0)};
 const ro=new ResizeObserver(size);ro.observe(c);
 show();
 }</script>
@@ -160,10 +173,11 @@ const seed=(a,first)=>{a.x=Math.random();a.y=first?Math.random()*1.1:1.12;a.s=rn
 const air=Array.from({length:innerWidth>700?30:17},(_,i)=>seed({m:add(small,M[i%5])},1));
 // One seated heart per lit window, one traveller per tap, one large heart for the end
 const seat=Array.from({length:5},()=>({m:add(big,red),t:-1})),fly=[],bits=[],pool=[];
-const hero={m:add(big,red),t:-1};let rain=0,now=0;
+const hero={m:add(big,red),t:-1};let rain=0,now=0,gate=main.classList.contains('shut');
 const bit=(x,y,s,u,v,life)=>{if(bits.length>130)return;const m=pool.pop()||add(small,red);m.material=M[Math.random()*5|0];m.visible=true;bits.push({m,x,y,z:rnd(-40,90),s,u,v,l:life,L:life,r:rnd(-4,4),a:rnd(0,6)})};
 const pop=(x,y,n,f)=>{for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(.35,1)*f;bit(x,y,rnd(5,12),Math.cos(a)*v,Math.sin(a)*v+f*.35,rnd(1.1,2))}};
 window.Hearts={
+enter(){gate=false;hero.m.visible=false;pop(W/2,-H*.4,46,340);place();setTimeout(place,1500)},
 light(i){place();seat[i].t=now;fly.push({m:add(big,red),i,t:now});pop(win[i].x,win[i].y,10,130)},
 end(){place();hero.t=now;rain=now+14;pop(sky.x,sky.y,36,300)},
 reset(){seat.forEach(s=>{s.t=-1;s.m.visible=false});hero.t=-1;hero.m.visible=false;rain=0;fly.splice(0).forEach(f=>S.remove(f.m))}};
@@ -175,6 +189,7 @@ seat.forEach((s,i)=>{if(s.t<0)return;const t=now-s.t,q=win[i],e=clamp((t-.25)/.6
 for(let j=fly.length;j--;){const f=fly[j],t=now-f.t,a=ease(clamp(t/1.1)),q=win[f.i];f.m.visible=true;
 f.m.position.set(q.x+(sky.x-q.x)*a,q.y+(sky.y-q.y)*a+Math.sin(a*3.14)*40,40+a*60);f.m.rotation.set(0,a*6.283+Math.sin(now*2)*.2,(1-a)*.5);f.m.scale.setScalar((.3+a*.7)*sky.s*beat(t));
 if(t>2.1){pop(sky.x,sky.y,22,210);S.remove(f.m);fly.splice(j,1)}}
+if(gate){const g=Math.min(W,H)*.22;hero.m.visible=true;hero.m.position.set(W/2,-H*.4+Math.sin(now*1.2)*6,60);hero.m.rotation.set(Math.sin(now*.8)*.1,(1-ease(k))*9+Math.sin(now)*.5,0);hero.m.scale.setScalar(Math.max(.01,g*ease(k)*beat(now)))}
 if(hero.t>=0){const t=now-hero.t,e=ease(clamp(t/1.2));hero.m.visible=true;hero.m.position.set(sky.x,sky.y+Math.sin(now*1.1)*4,60);hero.m.rotation.set(Math.sin(now*.8)*.1,(1-e)*9+Math.sin(now*.9)*.5,0);hero.m.scale.setScalar(Math.max(.01,sky.s*1.35*e*beat(now)))}
 if(now<rain&&(drop+=dt)>.09){drop=0;bit(rnd(0,W),30,rnd(7,15),rnd(-15,15),-rnd(40,90),5)}
 for(let j=bits.length;j--;){const b=bits[j];b.l-=dt;if(b.l<=0){b.m.visible=false;pool.push(b.m);bits.splice(j,1);continue}
