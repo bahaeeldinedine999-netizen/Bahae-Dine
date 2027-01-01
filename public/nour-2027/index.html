@@ -25,12 +25,16 @@ svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;
 .w .l,.w .h{opacity:0;transition:opacity .7s}
 .w.on .l,.w.on .h{opacity:1}
 .w:focus-visible .f{stroke:#fff}
-.next .f{animation:p 2.2s infinite}
-@keyframes p{50%{stroke:#ffc4bb}}
+.next .f{stroke:#ffc4bb;animation:p 1.6s infinite}
+.next .l{animation:g 1.6s infinite}
+.hey .f{stroke:#fff;animation:k .25s 4}
+@keyframes p{50%{stroke:#fff}}
+@keyframes g{50%{opacity:.35}}
+@keyframes k{50%{stroke-width:12}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <div id="dawn"></div><canvas id="sky" aria-hidden="true"></canvas>
-<header><h1 id="t">نور، هاد الدار ناقصها الضو</h1><p id="m" aria-live="polite" dir="auto">لمسة على كل شرجم، ووراه كلمة ليك.</p><button id="again" hidden>من الأول</button></header>
+<header><h1 id="t">نور، هاد الدار ناقصها الضو</h1><p id="m" aria-live="polite" dir="auto">بداي بالشرجم اللي كيضوي، ووراه كلمة ليك.</p><button id="again" hidden>من الأول</button></header>
 <svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" role="group" aria-label="دار فيها خمسة ديال الشراجم">
 <defs>
 <linearGradient id="wall" x1="0" x2="1" y2=".6"><stop stop-color="#b3172b"/><stop offset=".55" stop-color="#8a0e1f"/><stop offset="1" stop-color="#4c0712"/></linearGradient>
@@ -87,14 +91,15 @@ const burst=()=>{const W=c.clientWidth,H=c.clientHeight,X=W*(.1+Math.random()*.8
 for(let i=0;i<54;i++){const a=i/54*6.283,v=.11+Math.random()*.02;F.push({x:X,y:Y,u:16*Math.sin(a)**3*v,v:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v,l:1,c:k})}};
 const step=()=>{for(const p of F){p.x+=p.u;p.y+=p.v;p.v+=.008;p.l-=.012}F=F.filter(p=>p.l>0);draw();run=F.length||timer?requestAnimationFrame(step):0};
 const party=()=>{if(still)return;let n=0;burst();timer=setInterval(()=>{burst();if(++n>16){clearInterval(timer);timer=0}},550);if(!run)run=requestAnimationFrame(step)};
-const say=i=>{const m=$('m');m.className='';m.textContent=i<0?'لمسة على كل شرجم، ووراه كلمة ليك.':L[i];void m.offsetWidth;if(i>=0)m.className='say'};
-const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList.toggle('on',o);e.classList.toggle('next',!o);e.setAttribute('aria-pressed',o)});
+const say=i=>{const m=$('m');m.className='';m.textContent=i<0?'بداي بالشرجم اللي كيضوي، ووراه كلمة ليك.':L[i];void m.offsetWidth;if(i>=0)m.className='say'};
+const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList.toggle('on',o);e.classList.toggle('next',i==lit.length);e.setAttribute('aria-disabled',i>lit.length);e.setAttribute('aria-pressed',o)});
 $('dawn').style.opacity=lit.length/N*.8;const end=lit.length==N;
 $('t').textContent=end?'عام سعيد يا نور':lit.length?'نور':'نور، هاد الدار ناقصها الضو';
 say(lit.length?lit[lit.length-1]:-1);$('again').hidden=true};
 let wait=0;
 const finish=()=>{$('again').hidden=false};
 const tap=i=>{if(lit.includes(i)){say(i);return}
+if(i!=lit.length){const n=$('w'+lit.length);n.classList.remove('hey');void n.getBoundingClientRect();n.classList.add('hey');return}
 lit.push(i);show();if(lit.length==N){party();wait=setTimeout(finish,2500)}};
 $('ws').addEventListener('click',e=>{const w=e.target.closest('.w');if(w)tap(+w.id.slice(1))});
 $('ws').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(+e.target.id.slice(1))}});
