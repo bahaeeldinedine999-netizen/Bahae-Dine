@@ -5,7 +5,7 @@
 <meta property="og:description" content="Dkhel abentyy">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Lobster&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -13,14 +13,28 @@ body{margin:0;color-scheme:dark;background:#080304;color:#fff1ec;font:18px/1.5 "
 main{position:relative;height:100%;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#050203,#1c0409 60%,#4d0813)}
 #dawn{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 75%,#d3142f,#6a0717 45%,#12030600 85%);opacity:0;transition:opacity 1.2s}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-header{position:relative;z-index:2;text-align:center;padding:clamp(20px,4.5vh,48px) 18px 0;height:35%;flex:none}
-h1{font:700 clamp(32px,7.5vw,50px)/1.35 "Aref Ruqaa",Tahoma,serif;margin:0 0 6px}
-p{margin:0 auto;max-width:24em;font-size:20px;text-wrap:balance}
-p.say{font-size:clamp(27px,7.2vw,42px);font-weight:600;font-style:italic;line-height:1.25;animation:in .7s}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-#again{margin-top:14px;min-height:44px;padding:0 24px;border:1px solid #ff9a9a;border-radius:22px;background:#160407;color:#fff1ec;font:400 17px "Aref Ruqaa",Tahoma,serif;cursor:pointer}
+header{position:relative;z-index:2;text-align:center;pointer-events:none;padding:clamp(14px,3.2vh,40px) 16px 0;height:35%;flex:none}
+h1{position:relative;margin:0 auto;max-width:21em;font:400 clamp(29px,8.4vw,54px)/1.22 "Berkshire Swash",Georgia,serif;text-wrap:balance;direction:ltr}
+h1 span{display:inline-block;padding:.08em .06em .12em;margin:-.08em 0 -.12em;animation:word .8s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*.11s)}
+h1 .t{background:linear-gradient(100deg,#fff 20%,#ffc2c0 42%,#fff 50%,#ff9aa2 62%,#fff 82%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7d0518) drop-shadow(0 0 12px #ff2b4a)}
+h1 .t{animation:word .8s cubic-bezier(.2,1.5,.4,1) both,shine 4s linear infinite;animation-delay:calc(var(--i)*.11s),0s}
+h1 b{font:400 1em/1 Lobster,Georgia,serif;padding-right:.04em}
+h1 .e{font-size:.86em}
+@keyframes word{from{opacity:0;transform:translateY(.7em) scale(.5) rotate(-8deg)}}
+@keyframes shine{to{background-position:-220% 0}}
+.orn{display:block;flex:none;height:clamp(20px,3.6vh,30px);width:min(270px,70vw);margin:0 auto 8px;overflow:visible}
+.orn path{fill:none;stroke:#ff6b78;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;animation:pen 1.6s .2s ease-out both}
+.orn .s{fill:#ff3650;stroke:none;stroke-dasharray:none;animation:none}
+.orn.b{transform:scaleY(-1);margin:10px auto 0}
+@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#gl{z-index:1}
+.gl .w .h{display:none}
+.rise{animation:rise 1.4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{transform:translateY(70px);opacity:0}}
+#glow{opacity:0;transition:opacity 2s}.end #glow{opacity:1}
+#again{pointer-events:auto;margin-top:10px;min-height:44px;padding:0 24px;border:1px solid #ff9a9a;border-radius:22px;background:#160407;color:#fff1ec;font:400 18px "Berkshire Swash",Georgia,serif;cursor:pointer}
 #again:focus-visible{outline:3px solid #fff;outline-offset:3px}
-svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;overflow:visible}
+#house{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;overflow:visible}
 .w{cursor:pointer;outline:none}
 .w .l,.w .h{opacity:0;transition:opacity .7s}
 .w.on .l,.w.on .h{opacity:1}
@@ -34,8 +48,8 @@ svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <div id="dawn"></div><canvas id="sky" aria-hidden="true"></canvas>
-<header><h1 id="t">نور، هاد الدار ناقصها الضو</h1><p id="m" aria-live="polite" dir="auto">بداي بالشرجم اللي كيضوي، ووراه كلمة ليك.</p><button id="again" hidden>من الأول</button></header>
-<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" role="group" aria-label="دار فيها خمسة ديال الشراجم">
+<header><svg class="orn" viewBox="0 0 270 30" aria-hidden="true"><path pathLength="1" d="M128 15C104 2 84 26 62 15S30 4 22 13s6 15 10 6M142 15C166 2 186 26 208 15S240 4 248 13s-6 15-10 6"/><path pathLength="1" d="M112 9q-8-9-17-4M158 9q8-9 17-4M76 20q-8 8-17 3M194 20q8 8 17 3"/><path class="s" d="M135 24C122 15 126 6 131 7q3 0 4 4 1-4 4-4c5-1 9 8-4 17zM12 15l4-4 4 4-4 4zM250 15l4-4 4 4-4 4z"/></svg><h1 id="t" dir="ltr" aria-live="polite">Warkii 3la kol sarjeem a bentyy ❤️🥹</h1><svg class="orn b" viewBox="0 0 270 30" aria-hidden="true"><path pathLength="1" d="M128 15C104 2 84 26 62 15S30 4 22 13s6 15 10 6M142 15C166 2 186 26 208 15S240 4 248 13s-6 15-10 6"/><path pathLength="1" d="M112 9q-8-9-17-4M158 9q8-9 17-4M76 20q-8 8-17 3M194 20q8 8 17 3"/><path class="s" d="M135 24C122 15 126 6 131 7q3 0 4 4 1-4 4-4c5-1 9 8-4 17zM12 15l4-4 4 4-4 4zM250 15l4-4 4 4-4 4z"/></svg><button id="again" hidden><b style="font:400 1em/1 Lobster,serif">3</b>awed</button></header>
+<svg id="house" class="rise" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" role="group" aria-label="دار فيها خمسة ديال الشراجم">
 <defs>
 <linearGradient id="wall" x1="0" x2="1" y2=".6"><stop stop-color="#b3172b"/><stop offset=".55" stop-color="#8a0e1f"/><stop offset="1" stop-color="#4c0712"/></linearGradient>
 <linearGradient id="wing" x1="0" x2="1"><stop stop-color="#7c0d1c"/><stop offset="1" stop-color="#3a0610"/></linearGradient>
@@ -50,7 +64,7 @@ svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;
 <pattern id="net" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0l9 9M9 0L0 9" stroke="#8a0e1f" stroke-width=".8" opacity=".6"/></pattern>
 <path id="arch" d="M6 92V44C-6 20 14 4 32 -4 50 4 70 20 58 44V92z"/>
 </defs>
-<circle cx="200" cy="96" r="112" fill="url(#moon)" opacity=".8"/>
+<circle id="orb" cx="200" cy="96" r="112" fill="url(#moon)" opacity=".8"/>
 <path fill="#1d050b" d="M-1200 430V300Q-1000 210-820 280T-480 250T-160 270T140 250T460 262T800 240T1120 280T1600 250V430z"/>
 <path fill="#0c0305" d="M-1200 430V350h170v-36h90v30h120v-52h80v44h150v-60h96v46h130v-34h90v50h130v-64h100v50h150v330zM330 430V300h140v-40h90v56h120v-36h130v50h110v-70h90v60h150v-40h110v50h300v100z"/>
 <g id="trees" fill="#050203"><path d="M-46 430C-76 340-58 240-42 196-26 240-8 340-38 430zM438 430C408 340 426 240 442 196 458 240 476 340 446 430z"/><path fill="#2a060d" d="M-42 196C-26 240-8 340-38 430 -30 340-32 260-42 196zM442 196C458 240 476 340 446 430 454 340 452 260 442 196z"/></g>
@@ -67,9 +81,9 @@ svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;
 <path fill="#1a0408" d="M152 430V333C140 300 172 282 200 269 228 282 260 300 248 333V430z"/>
 <path fill="url(#door)" stroke="#a3192b" stroke-width="1.5" d="M160 430V334C150 306 176 291 200 279 224 291 250 306 240 334V430z"/>
 <path d="M200 280V430M168 340h24v34h-24zM208 340h24v34h-24zM168 382h24v36h-24zM208 382h24v36h-24z" fill="none" stroke="#a3192b" stroke-width="1.3"/>
-<path d="M200 296l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#e8404f"/><circle cx="195" cy="378" r="2.6" fill="#ffc4bb"/><circle cx="205" cy="378" r="2.6" fill="#ffc4bb"/>
+<path id="glow" fill="url(#lamp)" d="M160 430V334C150 306 176 291 200 279 224 291 250 306 240 334V430z"/><path d="M200 296l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#e8404f"/><circle cx="195" cy="378" r="2.6" fill="#ffc4bb"/><circle cx="205" cy="378" r="2.6" fill="#ffc4bb"/>
 <path fill="#1a0408" d="M130 424h140v10H130z"/><path fill="url(#trim)" d="M130 423h140v2H130z"/>
-</svg></main>
+</svg><canvas id="gl" aria-hidden="true"></canvas></main>
 <script>{
 const $=i=>document.getElementById(i),L=[
 'Kanbghiiik a kbidaa ❤️🥹',
@@ -87,24 +101,89 @@ const size=()=>{const d=Math.min(devicePixelRatio||1,2);c.width=c.clientWidth*d;
 const draw=()=>{const W=c.clientWidth,H=c.clientHeight;x.clearRect(0,0,W,H);x.globalAlpha=.75;x.fillStyle='#ffd9d2';
 for(const [a,b,r] of S){x.beginPath();x.arc(a*W,b*H,r,0,7);x.fill()}
 for(const p of F){x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill()}x.globalAlpha=1};
-const burst=()=>{const W=c.clientWidth,H=c.clientHeight,X=W*(.1+Math.random()*.8),Y=H*(.08+Math.random()*.32),k=['#ff2e48','#ff8f92','#fff1ec','#d3142f'][Math.random()*4|0];
+const burst=()=>{const W=c.clientWidth,H=c.clientHeight,X=W*(Math.random()<.5?.04+Math.random()*.16:.8+Math.random()*.16),Y=H*(.3+Math.random()*.2),k=['#ff2e48','#ff8f92','#fff1ec','#d3142f'][Math.random()*4|0];
 for(let i=0;i<54;i++){const a=i/54*6.283,v=.11+Math.random()*.02;F.push({x:X,y:Y,u:16*Math.sin(a)**3*v,v:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v,l:1,c:k})}};
 const step=()=>{for(const p of F){p.x+=p.u;p.y+=p.v;p.v+=.008;p.l-=.012}F=F.filter(p=>p.l>0);draw();run=F.length||timer?requestAnimationFrame(step):0};
-const party=()=>{if(still)return;let n=0;burst();timer=setInterval(()=>{burst();if(++n>16){clearInterval(timer);timer=0}},550);if(!run)run=requestAnimationFrame(step)};
-const say=i=>{const m=$('m');m.className='';m.textContent=i<0?'بداي بالشرجم اللي كيضوي، ووراه كلمة ليك.':L[i];void m.offsetWidth;if(i>=0)m.className='say'};
-const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList.toggle('on',o);e.classList.toggle('next',i==lit.length);e.setAttribute('aria-disabled',i>lit.length);e.setAttribute('aria-pressed',o)});
-$('dawn').style.opacity=lit.length/N*.8;const end=lit.length==N;
-$('t').textContent=end?'عام سعيد يا نور':lit.length?'نور':'نور، هاد الدار ناقصها الضو';
-say(lit.length?lit[lit.length-1]:-1);$('again').hidden=true};
+const party=()=>{if(still)return;let n=0;burst();timer=setInterval(()=>{burst();if(++n>(window.Hearts?3:16)){clearInterval(timer);timer=0}},550);if(!run)run=requestAnimationFrame(step)};
+const OPEN='Warkii 3la kol sarjeem a bentyy ❤️🥹',END='kol 3aam wntiya m3aya ❤️💍';
+const say=v=>{const h=$('t');h.textContent='';v.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.className=/[a-z0-9]/i.test(w)?'t':'e';s.style.setProperty('--i',i);s.innerHTML=w.replace(/\d/g,'<b>$&</b>');h.append(i?' ':'',s)})};
+const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList.remove('hey');e.classList.toggle('on',o);e.classList.toggle('next',i==lit.length);e.setAttribute('aria-disabled',i>lit.length);e.setAttribute('aria-pressed',o)});
+$('dawn').style.opacity=lit.length/N*.8;say(lit.length?L[lit[lit.length-1]]:OPEN);$('again').hidden=true};
 let wait=0;
-const finish=()=>{$('again').hidden=false};
-const tap=i=>{if(lit.includes(i)){say(i);return}
+const M=document.querySelector('main');
+const finish=()=>{say(END);M.classList.add('end');party();window.Hearts?.end();wait=setTimeout(()=>{$('again').hidden=false},3500)};
+const tap=i=>{if(lit.includes(i)){if(!M.classList.contains('end'))say(L[i]);return}
 if(i!=lit.length){const n=$('w'+lit.length);n.classList.remove('hey');void n.getBoundingClientRect();n.classList.add('hey');return}
-lit.push(i);show();if(lit.length==N){party();wait=setTimeout(finish,2500)}};
+lit.push(i);show();window.Hearts?.light(i);if(lit.length==N)wait=setTimeout(finish,3600)};
 $('ws').addEventListener('click',e=>{const w=e.target.closest('.w');if(w)tap(+w.id.slice(1))});
 $('ws').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(+e.target.id.slice(1))}});
-$('again').onclick=()=>{clearTimeout(wait);clearInterval(timer);timer=0;lit=[];show()};
+$('again').onclick=()=>{clearTimeout(wait);clearInterval(timer);timer=0;lit=[];M.classList.remove('end');window.Hearts?.reset();show()};
 const ro=new ResizeObserver(size);ro.observe(c);
-const start=d=>{lit=(d?.lit||[]).filter(i=>i<N);show();if(lit.length==N)finish()};
-start();
+show();
+}</script>
+<script src="../nour/three.min.js"></script>
+<script>{
+// Glossy 3D hearts over the scene. World units are CSS pixels, origin at the top left, y down is negative.
+const main=document.querySelector('main'),cv=document.getElementById('gl');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const boot=()=>{
+const T=THREE,R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,10,9000),lin=c=>new T.Color(c).convertSRGBToLinear();
+// Studio light: soft boxes on a dark red room, seen only in the reflections.
+{const k=document.createElement('canvas');k.width=512;k.height=256;const g=k.getContext('2d'),b=g.createLinearGradient(0,0,0,256);
+b.addColorStop(0,'#ffd9d4');b.addColorStop(.35,'#7a1424');b.addColorStop(1,'#14020a');g.fillStyle=b;g.fillRect(0,0,512,256);
+g.filter='blur(5px)';g.fillStyle='#fff';g.fillRect(70,38,90,58);g.fillRect(330,50,42,86);g.fillStyle='#ff8c98';g.fillRect(215,120,60,50);
+const t=new T.CanvasTexture(k);t.mapping=T.EquirectangularReflectionMapping;t.encoding=T.sRGBEncoding;S.environment=new T.PMREMGenerator(R).fromEquirectangular(t).texture}
+S.add(new T.HemisphereLight(lin('#ffffff'),lin('#70101f'),.5));
+const key=new T.DirectionalLight(lin('#fff0ea'),1.7);key.position.set(-.5,.9,1);S.add(key);
+const rim=new T.DirectionalLight(lin('#ff4a68'),1.3);rim.position.set(.9,-.3,-.4);S.add(rim);
+// Puffy heart: the outline shrinks to the centre while the surface domes up. Unit width 2.
+const geo=(n,m)=>{const p=[],ix=[];for(let j=0;j<=m;j++){const f=j/m*Math.PI,r=Math.sin(f)**.85,z=Math.cos(f);
+for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);p.push(x/16*r,(y+3)/16*r,z*.52)}}
+for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=a+n,d=b+n;ix.push(a,c,b,b,c,d)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g};
+const big=geo(128,48),small=geo(48,18);
+const mat=(c,r)=>new T.MeshPhysicalMaterial({color:lin(c),roughness:r||.22,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.1,side:T.DoubleSide});
+const red=mat('#e0062a'),M=[red,red,mat('#a30320'),mat('#ff3b5c'),mat('#ffd7d6',.3)];
+const add=(g,m)=>{const h=new T.Mesh(g,m);h.visible=false;S.add(h);return h};
+let W=1,H=1,sky={x:0,y:0,s:1},win=[];
+const place=()=>{const o=cv.getBoundingClientRect(),q=document.getElementById("orb").getBoundingClientRect();
+sky={x:q.left-o.left+q.width/2,y:-(q.top-o.top+q.height*.36),s:q.width*.24};
+win=[...document.querySelectorAll('.w .f')].map(e=>{const r=e.getBoundingClientRect();return{x:r.left-o.left+r.width/2,y:-(r.top-o.top+r.height*.54),s:r.width*.3}})};
+const size=()=>{W=cv.clientWidth;H=cv.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);C.aspect=W/H;
+C.position.set(W/2,-H/2,H/2/Math.tan(Math.PI/12));C.updateProjectionMatrix();place()};
+const rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>1-(1-t)**3,clamp=t=>Math.max(0,Math.min(1,t));
+const beat=t=>{t%=1.25;return 1+.13*Math.exp(-((t-.12)**2)/.004)+.08*Math.exp(-((t-.36)**2)/.005)};
+// Drifting hearts, always on screen
+const seed=(a,first)=>{a.x=Math.random();a.y=first?Math.random()*1.1:1.12;a.s=rnd(7,17);a.v=rnd(.035,.075);a.p=rnd(0,7);a.w=rnd(.5,1.3);a.z=rnd(-260,60);return a};
+const air=Array.from({length:innerWidth>700?30:17},(_,i)=>seed({m:add(small,M[i%5])},1));
+// One seated heart per lit window, one traveller per tap, one large heart for the end
+const seat=Array.from({length:5},()=>({m:add(big,red),t:-1})),fly=[],bits=[],pool=[];
+const hero={m:add(big,red),t:-1};let rain=0,now=0;
+const bit=(x,y,s,u,v,life)=>{if(bits.length>130)return;const m=pool.pop()||add(small,red);m.material=M[Math.random()*5|0];m.visible=true;bits.push({m,x,y,z:rnd(-40,90),s,u,v,l:life,L:life,r:rnd(-4,4),a:rnd(0,6)})};
+const pop=(x,y,n,f)=>{for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(.35,1)*f;bit(x,y,rnd(5,12),Math.cos(a)*v,Math.sin(a)*v+f*.35,rnd(1.1,2))}};
+window.Hearts={
+light(i){place();seat[i].t=now;fly.push({m:add(big,red),i,t:now});pop(win[i].x,win[i].y,10,130)},
+end(){place();hero.t=now;rain=now+14;pop(sky.x,sky.y,36,300)},
+reset(){seat.forEach(s=>{s.t=-1;s.m.visible=false});hero.t=-1;hero.m.visible=false;rain=0;fly.splice(0).forEach(f=>S.remove(f.m))}};
+let last=0,drop=0;
+const tick=ms=>{requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/1000);last=ms;now+=dt;
+const k=clamp(now/1.6);
+for(const a of air){a.y-=a.v*dt;if(a.y<-.12)seed(a);const m=a.m;m.visible=true;m.position.set((a.x+Math.sin(now*.5+a.p)*.03)*W,-a.y*H,a.z);m.rotation.set(Math.sin(now*.7+a.p)*.3,now*a.w+a.p,Math.sin(now*.9+a.p)*.35);m.scale.setScalar(a.s*ease(k))}
+seat.forEach((s,i)=>{if(s.t<0)return;const t=now-s.t,q=win[i],e=clamp((t-.25)/.6);s.m.visible=e>0;s.m.position.set(q.x,q.y,10);s.m.rotation.set(0,Math.sin(now*1.3+i)*.55+(1-ease(e))*6,0);s.m.scale.setScalar(q.s*ease(e)*beat(now+i*.2)||.001)});
+for(let j=fly.length;j--;){const f=fly[j],t=now-f.t,a=ease(clamp(t/1.1)),q=win[f.i];f.m.visible=true;
+f.m.position.set(q.x+(sky.x-q.x)*a,q.y+(sky.y-q.y)*a+Math.sin(a*3.14)*40,40+a*60);f.m.rotation.set(0,a*6.283+Math.sin(now*2)*.2,(1-a)*.5);f.m.scale.setScalar((.3+a*.7)*sky.s*beat(t));
+if(t>2.1){pop(sky.x,sky.y,22,210);S.remove(f.m);fly.splice(j,1)}}
+if(hero.t>=0){const t=now-hero.t,e=ease(clamp(t/1.2));hero.m.visible=true;hero.m.position.set(sky.x,sky.y+Math.sin(now*1.1)*4,60);hero.m.rotation.set(Math.sin(now*.8)*.1,(1-e)*9+Math.sin(now*.9)*.5,0);hero.m.scale.setScalar(Math.max(.01,sky.s*1.35*e*beat(now)))}
+if(now<rain&&(drop+=dt)>.09){drop=0;bit(rnd(0,W),30,rnd(7,15),rnd(-15,15),-rnd(40,90),5)}
+for(let j=bits.length;j--;){const b=bits[j];b.l-=dt;if(b.l<=0){b.m.visible=false;pool.push(b.m);bits.splice(j,1);continue}
+b.v-=(b.L>4?25:190)*dt;b.x+=b.u*dt;b.y+=b.v*dt;b.a+=b.r*dt;b.m.position.set(b.x,b.y,b.z);b.m.rotation.set(b.a*.4,b.a,b.a*.3);b.m.scale.setScalar(Math.max(.01,b.s*Math.min(1,b.l*2.5,(b.L-b.l)*8)))}
+R.render(S,C)};
+size();const ro3=new ResizeObserver(size);ro3.observe(cv);main.classList.add('gl');
+setTimeout(place,1700);requestAnimationFrame(t=>{last=t;tick(t)});
+// Windows lit before this script arrived
+document.querySelectorAll('.w.on').forEach(e=>seat[+e.id.slice(1)].t=0)};
+if(window.THREE&&!calm)try{boot()}catch(e){main.classList.remove('gl')}
 }</script></body></html>
+
