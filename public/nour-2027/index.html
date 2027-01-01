@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>ضو ديال نور</title>
+<meta property="og:title" content="نور ❤️">
+<meta property="og:description" content="خليت ليك واحد الدار مطفية">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#080304;color:#fff1ec;font:18px/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden}
+main{position:relative;height:100%;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#050203,#1c0409 60%,#4d0813)}
+#dawn{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 75%,#d3142f,#6a0717 45%,#12030600 85%);opacity:0;transition:opacity 1.2s}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header{position:relative;z-index:2;text-align:center;padding:clamp(20px,4.5vh,48px) 18px 0;height:35%;flex:none}
+h1{font:700 clamp(32px,7.5vw,50px)/1.35 "Aref Ruqaa",Tahoma,serif;margin:0 0 6px}
+p{margin:0 auto;max-width:24em;font-size:20px;text-wrap:balance}
+p.say{font-size:clamp(27px,7.2vw,42px);font-weight:600;font-style:italic;line-height:1.25;animation:in .7s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#again{margin-top:14px;min-height:44px;padding:0 24px;border:1px solid #ff9a9a;border-radius:22px;background:#160407;color:#fff1ec;font:400 17px "Aref Ruqaa",Tahoma,serif;cursor:pointer}
+#again:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{position:relative;display:block;width:100%;height:0;flex:1 1 0;min-height:0;overflow:visible}
+.w{cursor:pointer;outline:none}
+.w .l,.w .h{opacity:0;transition:opacity .7s}
+.w.on .l,.w.on .h{opacity:1}
+.w:focus-visible .f{stroke:#fff}
+.next .f{animation:p 2.2s infinite}
+@keyframes p{50%{stroke:#ffc4bb}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<div id="dawn"></div><canvas id="sky" aria-hidden="true"></canvas>
+<header><h1 id="t">نور، هاد الدار ناقصها الضو</h1><p id="m" aria-live="polite" dir="auto">لمسة على كل شرجم، ووراه كلمة ليك.</p><button id="again" hidden>من الأول</button></header>
+<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" role="group" aria-label="دار فيها خمسة ديال الشراجم">
+<defs>
+<linearGradient id="wall" x1="0" x2="1" y2=".6"><stop stop-color="#b3172b"/><stop offset=".55" stop-color="#8a0e1f"/><stop offset="1" stop-color="#4c0712"/></linearGradient>
+<linearGradient id="wing" x1="0" x2="1"><stop stop-color="#7c0d1c"/><stop offset="1" stop-color="#3a0610"/></linearGradient>
+<linearGradient id="trim" x2="1"><stop stop-color="#f0505a"/><stop offset="1" stop-color="#a3192b"/></linearGradient>
+<linearGradient id="moon" x2="1" y2="1"><stop stop-color="#e8283f"/><stop offset="1" stop-color="#5c0715"/></linearGradient>
+<linearGradient id="dark" x2="0" y2="1"><stop stop-color="#070203"/><stop offset="1" stop-color="#2a060d"/></linearGradient>
+<linearGradient id="door" x2="1" y2="1"><stop stop-color="#2b080e"/><stop offset="1" stop-color="#060203"/></linearGradient>
+<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#14030a" stop-opacity=".6"/><stop offset="1" stop-color="#14030a" stop-opacity="0"/></linearGradient>
+<radialGradient id="lamp" cy=".6"><stop stop-color="#fffaf2"/><stop offset=".55" stop-color="#ffd9cb"/><stop offset="1" stop-color="#ff8f86"/></radialGradient>
+<radialGradient id="halo"><stop stop-color="#ff8b80" stop-opacity=".65"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></radialGradient>
+<pattern id="star" width="20" height="20" patternUnits="userSpaceOnUse" y="96"><path d="M10 1l2.7 6.3L19 10l-6.3 2.7L10 19l-2.7-6.3L1 10l6.3-2.7z" fill="#e8404f"/><path d="M4.5 4.5h11v11h-11z" fill="none" stroke="#e8404f" stroke-width="1"/><circle cx="10" cy="10" r="2" fill="#1a0408"/></pattern>
+<pattern id="net" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0l9 9M9 0L0 9" stroke="#8a0e1f" stroke-width=".8" opacity=".6"/></pattern>
+<path id="arch" d="M6 92V44C-6 20 14 4 32 -4 50 4 70 20 58 44V92z"/>
+</defs>
+<circle cx="200" cy="96" r="112" fill="url(#moon)" opacity=".8"/>
+<path fill="#1d050b" d="M-1200 430V300Q-1000 210-820 280T-480 250T-160 270T140 250T460 262T800 240T1120 280T1600 250V430z"/>
+<path fill="#0c0305" d="M-1200 430V350h170v-36h90v30h120v-52h80v44h150v-60h96v46h130v-34h90v50h130v-64h100v50h150v330zM330 430V300h140v-40h90v56h120v-36h130v50h110v-70h90v60h150v-40h110v50h300v100z"/>
+<g id="trees" fill="#050203"><path d="M-46 430C-76 340-58 240-42 196-26 240-8 340-38 430zM438 430C408 340 426 240 442 196 458 240 476 340 446 430z"/><path fill="#2a060d" d="M-42 196C-26 240-8 340-38 430 -30 340-32 260-42 196zM442 196C458 240 476 340 446 430 454 340 452 260 442 196z"/></g>
+<path fill="url(#wing)" d="M8 430V232H392V430z"/>
+<path fill="url(#wall)" d="M34 430V96H366V430z"/><path fill="#14030a" opacity=".3" d="M322 96h44v334h-44z"/>
+<path id="top" fill="url(#wall)"/>
+<path fill="#1a0408" d="M34 96h332v20H34z"/><path fill="url(#star)" d="M40 96h320v20H40z"/>
+<path fill="url(#trim)" d="M28 91h344v5H28zM30 116h340v4H30zM30 246h340v5H30zM4 228h30v5H4zM366 228h30v5h-30z"/>
+<path fill="url(#shade)" d="M34 120h332v16H34zM34 251h332v16H34z"/>
+<path fill="#050203" d="M292 91c-3-20 1-27 9-31l1-11 7 6h7l7-6 1 11c9 7 13 17 11 31zM330 90c17 3 18-8 14-20 11 10 9 27-9 26z"/>
+<path d="M303 69q7 5 14 0" stroke="#e8283f" stroke-width="2.4" fill="none"/>
+<g id="ws"></g>
+<path fill="url(#trim)" d="M146 430V334C132 296 168 276 200 262 232 276 268 296 254 334V430z"/>
+<path fill="#1a0408" d="M152 430V333C140 300 172 282 200 269 228 282 260 300 248 333V430z"/>
+<path fill="url(#door)" stroke="#a3192b" stroke-width="1.5" d="M160 430V334C150 306 176 291 200 279 224 291 250 306 240 334V430z"/>
+<path d="M200 280V430M168 340h24v34h-24zM208 340h24v34h-24zM168 382h24v36h-24zM208 382h24v36h-24z" fill="none" stroke="#a3192b" stroke-width="1.3"/>
+<path d="M200 296l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#e8404f"/><circle cx="195" cy="378" r="2.6" fill="#ffc4bb"/><circle cx="205" cy="378" r="2.6" fill="#ffc4bb"/>
+<path fill="#1a0408" d="M130 424h140v10H130z"/><path fill="url(#trim)" d="M130 423h140v2H130z"/>
+</svg></main>
+<script>{
+const $=i=>document.getElementById(i),L=[
+'Kanbghiiik a kbidaa ❤️🥹',
+'Nb9aaa dima m3aak ❤️😍',
+'Lah ykhaliik liyaa 💍🤍',
+'Nhbeeeek ktar mn rasii 😍❤️‍🩹',
+'W ntiyaa liya w ana lik 💍🤍'],N=L.length;
+const P=[[62,144],[168,144],[274,144],[62,292],[274,292]];
+$('top').setAttribute('d',Array.from({length:12},(_,i)=>`M${38+i*27.6} 91v-9h4v-7h12v7h4v9z`).join(''));
+$('ws').innerHTML=P.map(([x,y],i)=>`<g class="w next" id="w${i}" role="button" tabindex="0" aria-label="شرجم ${i+1}" aria-pressed="false" transform="translate(${x} ${y})"><rect x="-10" y="-14" width="84" height="114" fill="transparent"/><ellipse class="l" cx="32" cy="48" rx="72" ry="82" fill="url(#halo)" pointer-events="none"/><use class="f" href="#arch" fill="#1a0408" stroke="#e8404f" stroke-width="5"/><use href="#arch" fill="url(#dark)"/><use class="l" href="#arch" fill="url(#lamp)"/><use href="#arch" fill="url(#net)"/><path class="h" fill="#c20f2a" transform="translate(-10.4 -4) scale(1.5)" d="M28 50C8 36 14 22 22 23q5 1 6 6 1-5 6-6c8-1 14 13-6 27z"/><path fill="#c42a3a" d="M-4 92h72v5H-4z"/></g>`).join('');
+let lit=[],F=[],run=0,timer=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,c=$('sky'),x=c.getContext('2d');
+const S=Array.from({length:90},()=>[Math.random(),Math.random()*.6,Math.random()*1.3+.5]);
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);c.width=c.clientWidth*d;c.height=c.clientHeight*d;x.setTransform(d,0,0,d,0,0);draw()};
+const draw=()=>{const W=c.clientWidth,H=c.clientHeight;x.clearRect(0,0,W,H);x.globalAlpha=.75;x.fillStyle='#ffd9d2';
+for(const [a,b,r] of S){x.beginPath();x.arc(a*W,b*H,r,0,7);x.fill()}
+for(const p of F){x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill()}x.globalAlpha=1};
+const burst=()=>{const W=c.clientWidth,H=c.clientHeight,X=W*(.1+Math.random()*.8),Y=H*(.08+Math.random()*.32),k=['#ff2e48','#ff8f92','#fff1ec','#d3142f'][Math.random()*4|0];
+for(let i=0;i<54;i++){const a=i/54*6.283,v=.11+Math.random()*.02;F.push({x:X,y:Y,u:16*Math.sin(a)**3*v,v:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v,l:1,c:k})}};
+const step=()=>{for(const p of F){p.x+=p.u;p.y+=p.v;p.v+=.008;p.l-=.012}F=F.filter(p=>p.l>0);draw();run=F.length||timer?requestAnimationFrame(step):0};
+const party=()=>{if(still)return;let n=0;burst();timer=setInterval(()=>{burst();if(++n>16){clearInterval(timer);timer=0}},550);if(!run)run=requestAnimationFrame(step)};
+const say=i=>{const m=$('m');m.className='';m.textContent=i<0?'لمسة على كل شرجم، ووراه كلمة ليك.':L[i];void m.offsetWidth;if(i>=0)m.className='say'};
+const show=()=>{P.forEach((_,i)=>{const o=lit.includes(i),e=$('w'+i);e.classList.toggle('on',o);e.classList.toggle('next',!o);e.setAttribute('aria-pressed',o)});
+$('dawn').style.opacity=lit.length/N*.8;const end=lit.length==N;
+$('t').textContent=end?'عام سعيد يا نور':lit.length?'نور':'نور، هاد الدار ناقصها الضو';
+say(lit.length?lit[lit.length-1]:-1);$('again').hidden=true};
+let wait=0;
+const finish=()=>{$('again').hidden=false};
+const tap=i=>{if(lit.includes(i)){say(i);return}
+lit.push(i);show();if(lit.length==N){party();wait=setTimeout(finish,2500)}};
+$('ws').addEventListener('click',e=>{const w=e.target.closest('.w');if(w)tap(+w.id.slice(1))});
+$('ws').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(+e.target.id.slice(1))}});
+$('again').onclick=()=>{clearTimeout(wait);clearInterval(timer);timer=0;lit=[];show()};
+const ro=new ResizeObserver(size);ro.observe(c);
+const start=d=>{lit=(d?.lit||[]).filter(i=>i<N);show();if(lit.length==N)finish()};
+start();
+}</script></body></html>
